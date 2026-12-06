@@ -3320,17 +3320,36 @@ const roadIncidents=new Map();
 // Only trips around the player occupy a model and run collision decisions.
 const tripRoster=Array.from({length:10000},(_,i)=>({
  type:[0,0,0,0,0,1,1,1,2,2,2,3,3,3,3,4,4,5,5,6,7][(i*17+Math.floor(i/7))%21],colour:carPalette[(i*3+Math.floor(i/11))%carPalette.length],
- pace:.84+((i*173)%311)/1000,headway:.95+((i*89)%620)/1000
+ pace:.84+((i*173)%311)/1000,headway:.95+((i*89)%620)/1000,
+ style:['normal','normal','calm','normal','pushy','normal','calm','normal','pushy','normal'][(i*7+Math.floor(i/13))%10]
 }));
+// Driver personalities: pushy drivers go faster, follow closer and pull away harder; calm ones hang back.
+for(const t of tripRoster){if(t.style==='pushy'){t.pace+=.12;t.headway*=.72;t.launch=3.1;t.react=.25}else if(t.style==='calm'){t.pace-=.08;t.headway*=1.35;t.launch=1.6;t.react=.85}else{t.launch=2.3;t.react=.5}}
+// What the camera can currently see, so cars never pop in or vanish on screen.
+const viewFrustum=new T.Frustum(),viewMatrix=new T.Matrix4(),viewSphere=new T.Sphere(new T.Vector3(),4);
+function refreshView(){viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);viewFrustum.setFromProjectionMatrix(viewMatrix)}
+function inView(x,y,z,range=160){if(Math.hypot(x-player.x,z-player.z)>range)return false;viewSphere.center.set(x,y,z);return viewFrustum.intersectsSphere(viewSphere)}
+// Car horns, synthesised so no sound files are needed.
+let hornAudio=null,lastHorn=0;
+function horn(v,long=false){const d=Math.hypot(v.x-player.x,v.z-player.z);if(d>45||clock-lastHorn<1.1||clock<(v.hornAfter||0))return;
+ try{hornAudio=hornAudio||new (window.AudioContext||window.webkitAudioContext)();if(hornAudio.state==='suspended')hornAudio.resume();
+  const ctx=hornAudio,t=ctx.currentTime,gain=ctx.createGain(),filter=ctx.createBiquadFilter(),pitch=v.model.userData.s.height>1.8?330:420+(v.id%5)*18;
+  filter.type='lowpass';filter.frequency.value=1700;const vol=.16*clamp(1-d/45,.1,1),len=long?.75:.28;
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(vol,t+.02);gain.gain.setValueAtTime(vol,t+len);gain.gain.linearRampToValueAtTime(0,t+len+.06);
+  for(const f of [pitch,pitch*1.26]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(filter);o.start(t);o.stop(t+len+.08)}
+  filter.connect(gain);gain.connect(ctx.destination);lastHorn=clock;v.hornAfter=clock+5}catch(e){}}
 let nextTrip=0,trafficTimer=0,spawnTimer=0,spawnCentre=null,anchors=[];
 const trafficGarage=new Map();
 function turnAngle(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
 function chooseNext(v,avoid=null){
  const l=v.lane,open=l.trafficLinks.filter(n=>n!==avoid&&roadIncidents.get(n)!=='closed');
- const onward=open.filter(n=>n.links.length);const links=onward.length?onward:open;
- if(!links.length){v.next=null;return}
+ const onward=open.filter(n=>n.trafficLinks.length);let links=onward.length?onward:open,uturn=false;
+ if(!links.length){
+  // Dead end: turn round and head back the way we came.
+  const back=laneStarts.get(l.end)?.find(n=>n.r===l.r&&n.end===l.start)||allLanes.find(n=>n.r===l.r&&n!==l&&n.trafficLinks.length&&Math.hypot(n.path.p[0][0]-l.path.p[l.path.p.length-1][0],n.path.p[0][1]-l.path.p[l.path.p.length-1][1])<9);
+  if(!back){v.next=null;return}links=[back];uturn=true}
  const n=links[Math.floor(rng()*links.length)],p=along(l.path,l.path.length),q=along(n.path,0);
- const length=Math.hypot(q.x-p.x,q.z-p.z),handle=length*.46,curve=[];
+ const length=Math.hypot(q.x-p.x,q.z-p.z),handle=uturn?Math.max(5.5,length*.9):length*.46,curve=[];
  const steps=Math.max(8,Math.ceil(length/.45));
  for(let i=0;i<=steps;i++){
   const t=i/steps,u=1-t;
@@ -3338,7 +3357,7 @@ function chooseNext(v,avoid=null){
    u*u*(1+2*t)*p.z+t*t*(3-2*t)*q.z+3*u*t*handle*(u*Math.sin(p.a)-t*Math.sin(q.a))])
  }
  // The painted discs are flush with the road. Use the lane-to-lane curve across them.
- v.next={from:l,lane:n,path:lineMetric(curve),turn:turnAngle(p.a,q.a),node:l.end};
+ v.next={from:l,lane:n,path:lineMetric(curve),turn:uturn?Math.PI*Math.sign(turnAngle(p.a,q.a)||1):turnAngle(p.a,q.a),node:l.end,uturn};
  const spec=v.model.userData.s;
  // Reserve the turn plus enough of the receiving lane for the rear axle to clear.
  const intoExit=Math.min(n.path.length,spec.length+1),total=v.next.path.length+intoExit;
@@ -3377,7 +3396,7 @@ function populateTraffic(){
  if(moved>45){spawnCentre={x:player.x,z:player.z};anchors=spawnGrid.get(player.x,player.z,330)}
  for(let i=traffic.length-1;i>=0;i--){
   const v=traffic[i],distance=Math.hypot(v.x-player.x,v.z-player.z);
-  if(distance>365||(!v.next&&v.s>=v.path.length-1&&distance>260))recycleTraffic(i)
+  if(distance>365||(!v.next&&v.s>=v.path.length-1&&!inView(v.x,elevation(v.x,v.z)+v.y+1,v.z,400)))recycleTraffic(i)
  }
  const countryside=inPolygon([player.x,player.z],D.woodlandsTrafficArea);
  const cap=countryside?(economy?10:16):(economy?36:60);
@@ -3388,7 +3407,9 @@ function populateTraffic(){
  for(let tries=0,added=0;anchors.length&&tries<140&&added<(initial?24:5)&&traffic.length<cap;tries++){
   const {l,s}=anchors[Math.floor(rng()*anchors.length)],p=along(l.path,s),dist=Math.hypot(p.x-player.x,p.z-player.z);
   if(!l.trafficLinks.length||dist>(initial?265:325)||dist<(initial?14:((traffic.length<14)?32:110)))continue;
-  if(traffic.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<(l.r.h==='motorway'?15:9)))continue;
+  if(traffic.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<(l.r.h==='motorway'?26:16)))continue;
+  if(!initial&&inView(p.x,elevation(p.x,p.z)+1,p.z,190))continue;
+  if(!l.trafficLinks.length&&l.path.length-s<40)continue;
   const trip=tripRoster[nextTrip],y=trafficHeight(l,p,0)-elevation(p.x,p.z);
   if(overlap(p.x,p.z,p.a,false,{y},fleet[trip.type]))continue;
   const pool=trafficGarage.get(trip.type);
@@ -3538,7 +3559,7 @@ function planTraffic(v){
  }
  const remaining=v.path.length-v.s;
  if(!v.next)target=Math.min(target,Math.sqrt(5*Math.max(0,remaining-.5)));
- const objects=[player,...traffic,...parked];if(walking)objects.push(car);
+ const ghost=clock<(v.ghostUntil||0),objects=ghost?[player]:[player,...traffic,...parked];if(walking)objects.push(car);
  const ahead=objects.filter(o=>o!==v&&Math.abs(elevation(o.x,o.z)+(o.y||0)-elevation(v.x,v.z)-v.y)<2.5&&Math.hypot(o.x-v.x,o.z-v.z)<range+12);
  for(let d=2;d<=range;d+=3){
   const p=trafficPoint(v,v.s+d);
@@ -3554,7 +3575,7 @@ function planTraffic(v){
    target=Math.min(target,Math.max(0,lead+(gap-v.speed*v.trip.headway)*.76));break
   }
  }
- if(v.next&&junctionNodes.has(v.lane.end)&&remaining>0&&grants.get(v)!==v.next)
+ if(v.next&&junctionNodes.has(v.lane.end)&&remaining>0&&grants.get(v)!==v.next&&!ghost)
   target=Math.min(target,Math.sqrt(6*Math.max(0,remaining-v.model.userData.s.length*.5-1.7)));
  if(roadIncidents.has(v.lane))target=Math.min(target,roadIncidents.get(v.lane)==='closed'?0:3.5);
  if(v.lane.bayS!==undefined&&v.s<=v.lane.bayS){
@@ -3562,19 +3583,33 @@ function planTraffic(v){
   if(!v.leaveBay||clock<v.leaveBay)target=Math.min(target,v.leaveBay?0:Math.max(.5,Math.sqrt(3.2*gap)))
  }
  tryLaneChange(v,target);
- v.target=playerSpeedLimit(v,target)
+ v.target=playerSpeedLimit(v,target);
+ // Lean on the horn if the player is in the way.
+ if(v.target<Math.min(target,2)-.4&&v.speed<1.5&&!walking){v.playerBlock=(v.playerBlock||0)+.16;if(v.playerBlock>(v.trip.style==='pushy'?1:v.trip.style==='calm'?3.2:1.9))horn(v,v.playerBlock>6)}else v.playerBlock=0;
+ // Stopped in the road? After a while they pull out and go round you.
+ if(((v.playerBlock||0)>(v.trip.style==='pushy'?2.5:4.5)||(v.stuckFor||0)>5)&&Math.hypot(player.x-v.x,player.z-v.z)<14&&Math.abs(player.v)<.6&&!v.passing&&!walking){const ahead=(player.x-v.x)*Math.cos(v.a)+(player.z-v.z)*Math.sin(v.a);if(ahead>0&&ahead<20)v.passing={until:v.s+ahead+12}}
+ if(v.passing){if(v.s>v.passing.until||v.lane!==v.passingLane&&v.passingLane){v.passing=null;v.passingLane=null}else{v.passingLane=v.lane;if((v.off||0)>1.6)v.target=Math.max(v.target,3.5);else v.target=Math.max(v.target,.8)}}
 }
 function updateTraffic(dt){
  spawnTimer-=dt;if(spawnTimer<=0){populateTraffic();spawnTimer=.3}
- trafficTimer-=dt;const think=trafficTimer<=0;if(think){trafficTimer=.16;allocateGaps()}
- for(const v of traffic){
+ trafficTimer-=dt;const think=trafficTimer<=0;if(think){trafficTimer=.16;refreshView();allocateGaps()}
+ for(let i=traffic.length-1;i>=0;i--){const v=traffic[i];
+  // Stuck recovery, the way open-world games do it: vanish if unseen, otherwise re-route, then squeeze through.
+  const atRed=v.lane.signal&&streetPhase(v.lane.signal.f.id,clock)!=='green'&&v.path.length-v.s<30;
+  if(v.speed<.2&&!atRed&&!(v.lane.bayS!==undefined&&v.s<=v.lane.bayS+.5))v.stuckFor=(v.stuckFor||0)+dt;else v.stuckFor=0;
+  if(v.stuckFor>5&&!inView(v.x,elevation(v.x,v.z)+v.y+1,v.z,400)){grants.delete(v);recycleTraffic(i);continue}
+  if(v.stuckFor>9&&!v.rerouted){v.rerouted=true;grants.delete(v);if(v.next&&v.s<v.path.length-2)chooseNext(v,v.next.lane)}
+  if(v.stuckFor>14&&clock>=(v.ghostUntil||0)){v.ghostUntil=clock+5;v.stuckFor=8}
+  if(v.speed>2)v.rerouted=false;
   if(think)planTraffic(v);
+  // Drivers take a moment to react when the car in front pulls away.
+  let holdStart=false;if(v.speed<.15&&v.target>.6){if(v.goAt===undefined)v.goAt=clock+v.trip.react+(v.id%5)*.08;holdStart=clock<v.goAt}else if(v.target<.3||v.speed>.5)v.goAt=undefined;
   if(v.lane.signal){
    const line=v.lane.signal,f=line.f,d=((v.x-line.x)*f.c+(v.z-line.z)*f.s)*line.direction;
    if(streetPhase(f.id,clock)==='green'&&d>=-v.model.userData.s.length*.5&&d<1&&Math.abs((v.x-line.x)*f.s-(v.z-line.z)*f.c)<Math.max(...f.w))v.clearing=line;
   }
   if(v.clearing&&Math.hypot(v.x-v.clearing.x,v.z-v.clearing.z)>10)v.clearing=null;
-  const old=v.speed,desiredAccel=clamp((v.target-old)*1.45,-5.8,2.2);
+  const old=v.speed,desiredAccel=clamp(((holdStart?0:v.target)-old)*1.45,-5.8,v.trip.launch);
   const previousAccel=v.accel||0;
   v.accel=previousAccel+clamp(desiredAccel-previousAccel,-8*dt,4*dt);
   v.speed=Math.max(0,old+v.accel*dt);
@@ -3585,11 +3620,14 @@ function updateTraffic(dt){
    if(!v.leaveBay)v.leaveBay=clock+8+v.id%7
   }
 
-  if(v.next&&junctionNodes.has(v.lane.end)&&grants.get(v)!==v.next&&v.s<=v.path.length){
+  if(v.next&&junctionNodes.has(v.lane.end)&&grants.get(v)!==v.next&&v.s<=v.path.length&&clock>=(v.ghostUntil||0)){
    const hold=Math.max(v.s,v.path.length-v.model.userData.s.length*.5-1.7);
    if(next>hold){next=hold;v.speed=0;v.accel=0}
   }
-  const p=trafficPoint(v,next),ground=trafficHeight(v.lane,p,v.y),y=ground-elevation(p.x,p.z);
+  const p=trafficPoint(v,next);
+  // Sideways offset used to steer round a stopped player (UK: pass on the right).
+  v.off=(v.off||0)+clamp((v.passing?2.5:0)-(v.off||0),-1.1*dt,1.1*dt);if(v.off>.01){p.x+=-Math.sin(p.a)*v.off;p.z+=Math.cos(p.a)*v.off}
+  const ground=trafficHeight(v.lane,p,v.y),y=ground-elevation(p.x,p.z);
   // Both axles follow the same curve as the body centre, including across lane joins.
   const wheelbase=v.model.userData.s.wheelbase,half=wheelbase*.5;
   const rear=next<half&&v.previousTurn?along(v.previousTurn,v.previousTurn.length+next-half):trafficPoint(v,Math.max(0,next-half));
@@ -3602,7 +3640,7 @@ function updateTraffic(dt){
   const desiredSteer=clamp(Math.atan(wheelbase*curvature),-.57,.57);
   const steer=(v.steer||0)+(desiredSteer-(v.steer||0))*(-Math.expm1(-dt/.18));
   const near=Math.hypot(p.x-player.x,p.z-player.z);
-  const blocked=(near<4.7&&Math.abs(ground-elevation(player.x,player.z)-player.y)<2.2&&contact(boxPoly(p.x,p.z,p.a,v.model.userData.s.length,v.model.userData.s.span),[boxPoly(player.x,player.z,player.a,walking?.6:carModel.userData.s.length,walking?.6:carModel.userData.s.span)]))||crossingBlocked(v,p)||overlap(p.x,p.z,p.a,false,v);
+  const blocked=(near<4.7&&Math.abs(ground-elevation(player.x,player.z)-player.y)<2.2&&contact(boxPoly(p.x,p.z,p.a,v.model.userData.s.length,v.model.userData.s.span),[boxPoly(player.x,player.z,player.a,walking?.6:carModel.userData.s.length,walking?.6:carModel.userData.s.span)]))||crossingBlocked(v,p)||(clock<(v.ghostUntil||0)?false:overlap(p.x,p.z,p.a,false,v));
   if(blocked){v.speed=0;v.target=0;v.accel=0}
   else{
    Object.assign(v,p,{s:next,y,steer});
