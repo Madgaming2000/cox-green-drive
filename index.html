@@ -2694,6 +2694,7 @@ function bakeLampField(){
 }
 const lampField=bakeLampField();
 
+const skyPhoto=sky.material;
 const daylight=new T.HemisphereLight(0xdceaff,0xb7aa92,1.65),sun=new T.DirectionalLight(0xffedcf,2.25);
 scene.add(daylight,sun,sun.target);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -2728,7 +2729,7 @@ for(let i=0;i<3;i++){
 let afterDark=false;
 function preset(night,midnight=false){
  afterDark=midnight;lampStrength.value=midnight?1.65:night?.68:0;
- sky.material.color.set(midnight?0x344153:night?0xffe4af:0xf8fbff);dusk=night;sky.material.map=photo(night?'dusk':'day');sky.material.needsUpdate=true;sky.rotation.y=night?1.78:.25;
+ skyPhoto.color.set(midnight?0x344153:night?0xffe4af:0xf8fbff);dusk=night;skyPhoto.map=photo(night?'dusk':'day');skyPhoto.needsUpdate=true;sky.rotation.y=night?1.78:.25;
  scene.fog=new T.FogExp2(midnight?0x28313f:night?0xe9b28d:0xc6d8e8,night?.0037:.0019);
  daylight.color.set(night?0xaec9ff:0xe1edff);daylight.groundColor.set(night?0x8d8298:0xb5ae9b);daylight.intensity=midnight?.30:night?.87:1.56;
  sun.color.set(midnight?0xb2cbf2:night?0xffa353:0xfff1de);sun.intensity=midnight?.24:night?2.60:2.35;
@@ -2749,7 +2750,7 @@ function lightStreet(x,z,y,force=false){
  const nearestPoles=dusk?streetlights.filter(p=>Math.hypot(p.x-fx,p.z-fz)<45).sort((p,q)=>Math.hypot(p.x-fx,p.z-fz)-Math.hypot(q.x-fx,q.z-fz)):[];
  lights.forEach((l,i)=>{let p=nearestPoles[i];l.visible=!!p&&(!economy||i===0||(p.motorway&&p.x===nearestPoles[0].x&&p.z===nearestPoles[0].z));l.intensity=p?(p.motorway?95:104)*clamp((38-Math.hypot(p.x-x,p.z-z))/17,0,1):0;l.distance=p?.motorway?28:15;if(p){l.position.set(p.lensX,p.lensY-.015,p.lensZ);l.target.position.set(p.targetX??p.lensX,p.poolY,p.targetZ??p.lensZ)}});
  if(!force&&Math.hypot(x-probeX,z-probeZ)<(economy?22:12)&&lightingAge>5)return;
- if(!sky.material.map.image)return;
+ if(!skyPhoto.map.image)return;
  probeIndex=1-probeIndex;let rt=probes[probeIndex],saved=sky.position.clone(),vis=[];
  for(let group of carGroups){vis.push(group.visible);group.visible=false}
  probeCamera.position.set(x,y+1.25,z);sky.position.copy(probeCamera.position);sky.scale.setScalar(.2);
@@ -2784,6 +2785,107 @@ const presetBeforeGrading=preset;
 preset=function(night,midnight=false){presetBeforeGrading(night,midnight);if(!night)scene.fog.density=.0027;renderer.toneMappingExposure=midnight?1.4:night?1.1:1.18};
 renderer.toneMappingExposure=dusk?(afterDark?1.4:1.1):1.18;
 if(!dusk)scene.fog.density=.0027;
+
+// Dynamic sky and day-night cycle.
+// A procedural sky (atmosphere gradient, sun glow, drifting clouds, stars and moon) replaces the photo dome.
+// One real second is one game minute, so a full day lasts 24 minutes. The sun drives the shadows,
+// the hemisphere light, the fog colour and exposure; street lamps and headlights switch at dusk.
+const skyClock={hours:13,running:true,wind:0,elapsed:0,phase:'',label:-1,probeAge:0};
+const skyKeys=[ // sun elevation (radians) -> zenith, horizon and sunlight colours (sRGB hex)
+ [-.32,0x02040a,0x070c17,0x000000],
+ [-.12,0x0b142c,0x2c2f48,0x000000],
+ [-.03,0x1d2c55,0x9a5a58,0x7a2a10],
+ [ .02,0x2a4884,0xf07d45,0xff6a24],
+ [ .12,0x34639f,0xe9aa78,0xffb066],
+ [ .35,0x2a64c4,0x9ec2e4,0xfff1dc],
+ [1.60,0x1f5cc0,0x93bce2,0xfff6e8]];
+function skyAt(e,slot){const out=new T.Color(),a=new T.Color(),b=new T.Color();
+ if(e<=skyKeys[0][0])return out.set(skyKeys[0][slot]);
+ for(let i=1;i<skyKeys.length;i++)if(e<=skyKeys[i][0]){const t=(e-skyKeys[i-1][0])/(skyKeys[i][0]-skyKeys[i-1][0]);a.set(skyKeys[i-1][slot]);b.set(skyKeys[i][slot]);return out.copy(a).lerp(b,t)}
+ return out.set(skyKeys[skyKeys.length-1][slot])}
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const skyUniforms={sunDir:{value:new T.Vector3(0,1,0)},zenithCol:{value:new T.Color()},horizonCol:{value:new T.Color()},sunCol:{value:new T.Color()},
+ time:{value:0},coverage:{value:.4},night:{value:0},sunVis:{value:1},cloudLight:{value:new T.Color()},cloudShade:{value:new T.Color()}};
+const skyShader=new T.ShaderMaterial({uniforms:skyUniforms,side:T.BackSide,depthWrite:false,fog:false,
+ vertexShader:`varying vec3 vDir;
+ void main(){vec4 w=modelMatrix*vec4(position,1.);vDir=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform vec3 sunDir,zenithCol,horizonCol,sunCol,cloudLight,cloudShade;uniform float time,coverage,night,sunVis;varying vec3 vDir;
+ float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+ float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=r*p;a*=.5;}return v;}
+ void main(){
+  vec3 d=normalize(vDir);float y=d.y,mu=dot(d,sunDir);
+  // Atmosphere: horizon colour fades into the zenith; a warm band hugs the horizon on the sun's side.
+  float h=clamp(y,0.,1.);vec3 col=mix(horizonCol,zenithCol,pow(h,.42));
+  float sunSide=pow(max(mu*.5+.5,0.),3.);col=mix(col,horizonCol*1.12,sunSide*(1.-smoothstep(0.,.35,h))*.55);
+  if(y<0.)col=mix(horizonCol,horizonCol*.55+zenithCol*.15,clamp(-y*5.,0.,1.));
+  col+=sunCol*(pow(max(mu,0.),6.)*.22+pow(max(mu,0.),48.)*.55)*sunVis;
+  // Stars and moon.
+  if(night>0.){vec2 sp=vec2(atan(d.z,d.x)*180.,asin(clamp(y,-1.,1.))*180.);vec2 cell=floor(sp);float r=hash(cell);
+   vec2 c=fract(sp)-.5;float star=step(.992,r)*smoothstep(.22,.0,length(c))*(.55+.45*sin(time*2.+r*60.));
+   col+=vec3(.85,.9,1.)*star*night*smoothstep(0.,.18,y)*1.6;
+   float m=dot(d,-sunDir);col+=vec3(.92,.94,1.)*smoothstep(.99955,.99975,m)*night*2.5+vec3(.35,.42,.6)*pow(max(m,0.),300.)*night*.4;}
+  // Sun disc.
+  col+=sunCol*smoothstep(.99935,.99965,mu)*9.*sunVis*smoothstep(-.02,.02,y);
+  // Clouds: a drifting layer projected onto a plane overhead, lit from the sun's side.
+  if(y>0.){vec2 uv=d.xz/(y+.1)*.6;vec2 wind=vec2(time*.0045,time*.0016);
+   float n=fbm(uv+wind),n2=fbm(uv*2.3-wind*1.7);n=n*.78+n2*.22;
+   float dens=smoothstep(1.-coverage,1.-coverage+.2,n);
+   float lit=fbm(uv+wind+sunDir.xz*.07);float shade=clamp(.62+(n-lit)*2.6,0.,1.);
+   vec3 cc=mix(cloudShade,cloudLight,shade);
+   float rim=pow(max(mu,0.),10.)*(1.-dens)*dens*2.4;cc+=sunCol*rim*sunVis;
+   float fade=smoothstep(0.,.09,y);col=mix(col,cc,dens*fade*.96);}
+  gl_FragColor=vec4(col*(.92+.5*night),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});
+sky.material=skyShader;sky.rotation.set(0,0,0);
+const setPhase=preset,skyLamp=new T.Color(),hemiSky=new T.Color(),hemiGround=new T.Color(),fogTint=new T.Color();
+function sunElevation(h){if(h>=6&&h<=20.5)return Math.sin(Math.PI*(h-6)/14.5)*.93;const n=h>20.5?h-20.5:h+3.5;return -Math.sin(Math.PI*n/9.5)*.62}
+function updateSky(dt){
+ if(skyClock.running)skyClock.hours=(skyClock.hours+dt/60)%24;
+ skyClock.elapsed+=dt;skyUniforms.time.value=skyClock.elapsed;
+ const h=skyClock.hours,e=sunElevation(h),az=Math.PI*((h-6)/14.5)-Math.PI*.12;
+ const sd=skyUniforms.sunDir.value.set(Math.cos(az)*Math.cos(e),Math.sin(e),-Math.sin(az)*Math.cos(e)*.85+.35).normalize();
+ // Weather: cloud cover wanders slowly between clear spells and grey ones.
+ const t=skyClock.elapsed,cover=clamp(.42+.22*Math.sin(t*.011+1.3)+.12*Math.sin(t*.037),.12,.82);skyUniforms.coverage.value=cover;
+ const zen=skyAt(e,1),hor=skyAt(e,2),sunC=skyAt(e,3),grey=cover>.6?(cover-.6)/.22:0;
+ const overcast=new T.Color(0x8e959c).multiplyScalar(clamp(.25+e*2,.06,1));
+ zen.lerp(overcast,grey*.55);hor.lerp(overcast,grey*.45);
+ skyUniforms.zenithCol.value.copy(zen);skyUniforms.horizonCol.value.copy(hor);skyUniforms.sunCol.value.copy(sunC);
+ const nightAmt=1-smooth(-.2,-.04,e);skyUniforms.night.value=nightAmt*(1-grey*.8);skyUniforms.sunVis.value=smooth(-.06,.02,e)*(1-grey*.75);
+ const day=smooth(-.08,.3,e);
+ skyUniforms.cloudLight.value.set(0xffffff).multiplyScalar(.15+.85*day).lerp(sunC,.35*(1-smooth(.05,.4,e))+.05).lerp(hor,.12);
+ skyUniforms.cloudShade.value.copy(hor).lerp(zen,.4).multiplyScalar(.62+.18*day).lerp(new T.Color(0x6d7680).multiplyScalar(.15+.75*day),grey*.6);
+ // Phase changes drive lamps, headlights and the button label through the original preset.
+ const phase=e<-.12?'night':e<.09?'dusk':'day';
+ if(phase!==skyClock.phase){skyClock.phase=phase;setPhase(phase!=='day',phase==='night');skyClock.label=-1;sky.material=skyShader;sky.rotation.set(0,0,0)}
+ // Continuous lighting from the sky.
+ const sunUp=e>-.04,moon=new T.Vector3(-sd.x,Math.max(.25,-sd.y),-sd.z).normalize();
+ keyDir.copy(sunUp?sd:moon);if(keyDir.y<.08)keyDir.y=.08,keyDir.normalize();
+ sun.color.copy(sunUp?sunC:new T.Color(0x9fb4e0));sun.intensity=sunUp?(2.5*smooth(-.04,.18,e))*(1-.6*grey):.22*nightAmt;
+ hemiSky.copy(hor).lerp(zen,.5);daylight.color.copy(hemiSky).lerp(new T.Color(0xe1edff),.45*day);
+ daylight.groundColor.copy(hemiGround.set(0xb5ae9b).multiplyScalar(.2+.8*day).lerp(hor,.2));
+ daylight.intensity=.3+1.26*day+.25*grey*day;
+ fogTint.copy(hor).lerp(zen,.15);scene.fog.color.copy(fogTint);scene.fog.density=e<-.12?.0037:e<.09?.0034:.0027+grey*.0012;
+ renderer.toneMappingExposure=e<-.12?1.4:e<.09?1.12+(.09-e)*.6:1.18;
+ // Refresh reflections and shadows as the sun moves.
+ skyClock.probeAge+=dt;if(skyClock.probeAge>8){skyClock.probeAge=0;probeX=Infinity}
+ skyClock.shadowAge=(skyClock.shadowAge||0)+dt;if(skyClock.shadowAge>(economy?1.5:.25)){skyClock.shadowAge=0;renderer.shadowMap.needsUpdate=true}
+ // Clock on the light button.
+ const minute=Math.floor(h*60);if(minute!==skyClock.label){skyClock.label=minute;const hh=String(Math.floor(h)).padStart(2,'0'),mm=String(minute%60).padStart(2,'0');
+  $('lightSwitch').textContent=(phase==='night'?'☾ ':phase==='dusk'?'◐ ':'☀ ')+hh+':'+mm;$('lightSwitch').title='Time of day: '+hh+':'+mm+'. Click to skip ahead (L). T pauses the clock.'}
+}
+// The button and the L key now skip to the next time of day; ?time= picks the start.
+preset=function(night,midnight=false){skyClock.hours=midnight?23.4:night?20.25:13;skyClock.label=-1;updateSky(0)};
+cycleLight=function(){const h=skyClock.hours;skyClock.hours=h>=6&&h<11?13:h>=11&&h<19.5?20.25:h>=19.5&&h<23?23.4:7.2;skyClock.label=-1;updateSky(0)};
+$('lightSwitch').onclick=cycleLight;
+document.addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!(e.target instanceof HTMLInputElement)){skyClock.running=!skyClock.running;skyClock.label=-1}});
+{const startAt=Number(new URLSearchParams(location.search).get('clock'));if(startAt>=0&&startAt<24&&new URLSearchParams(location.search).has('clock'))skyClock.hours=startAt}
+let skyLast=performance.now();const lightStreetBeforeSky=lightStreet;
+lightStreet=function(...args){const now=performance.now(),dt=Math.min(.25,(now-skyLast)/1000);skyLast=now;updateSky(dt);return lightStreetBeforeSky(...args)};
+updateSky(0);
 
 const fleet=[
  {"name": "Hatchback", "length": 4.08, "width": 1.77, "span": 1.98, "height": 1.48, "wheelbase": 2.55, "radius": 0.309},
