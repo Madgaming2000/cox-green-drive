@@ -2767,6 +2767,24 @@ function qualityMode(lean){
  renderer.shadowMap.autoUpdate=!lean;renderer.shadowMap.needsUpdate=true;probeX=Infinity;stream(player.x,player.z)
 }
 
+// Graphics pass: filmic tone mapping, calmer colours, road sheen and a soft vignette.
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+(function(){
+ // Less saturated, slightly olive grass, like a real English verge rather than a lawn.
+ materials.grass.color.set(0xc8ccb4);if(lighter.grass)lighter.grass.color.set(0xc8ccb4);
+ floor.material.color.set(0x979d7c);
+ // Asphalt picks up a faint sheen from the sky at low angles.
+ materials.asphalt.shininess=24;materials.asphalt.specular.set(0x2b2c2e);
+ // Soft vignette so the eye settles on the road ahead.
+ const grade=document.createElement('div');grade.id='grade';
+ grade.style.cssText='position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 46%,rgba(0,0,0,0) 58%,rgba(8,12,18,.30) 100%)';
+ $('world').after(grade);
+})();
+const presetBeforeGrading=preset;
+preset=function(night,midnight=false){presetBeforeGrading(night,midnight);if(!night)scene.fog.density=.0027;renderer.toneMappingExposure=midnight?1.4:night?1.1:1.18};
+renderer.toneMappingExposure=dusk?(afterDark?1.4:1.1):1.18;
+if(!dusk)scene.fog.density=.0027;
+
 const fleet=[
  {"name":"Hatchback","length":4.08,"width":1.77,"span":1.98,"height":1.48,"wheelbase":2.55,"radius":0.309},
  {"name":"Estate","length":4.64,"width":1.82,"span":2.05,"height":1.49,"wheelbase":2.73,"radius":0.322},
@@ -3534,10 +3552,11 @@ document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!modal())
 
 let cameraYaw=0;function view(dt){
  let difference=Math.atan2(Math.sin(player.a-cameraYaw),Math.cos(player.a-cameraYaw));cameraYaw=snap?player.a:cameraYaw+difference*(1-Math.exp(-dt*(walking?12:5)));let ca=Math.cos(cameraYaw),sa=Math.sin(cameraYaw),x=player.x,z=player.z,y=player.y+elevation(x,z);
- let close=walking||driverView>0;let back=close?(walking?-.12:-.78):7.9,height=walking?1.68:driverView?1.34:4.2;
+ let close=walking||driverView>0;let back=close?(walking?-.12:-.78):7.0,height=walking?1.68:driverView?1.34:2.75;
+ {const target=close?63:66+clamp(Math.abs(player.v)*.22,0,9);if(Math.abs(camera.fov-target)>.05){camera.fov+=(target-camera.fov)*(1-Math.exp(-dt*3));camera.updateProjectionMatrix()}}
  // Pull the chase camera in before it can pass through a house or hedge.
  if(!close)for(let d=1;d<back;d+=.6){let px=x-ca*d,pz=z-sa*d;if(solidGrid.get(px,pz,.1).some(r=>inPolygon([px,pz],r))){back=Math.max(.4,d-.55);height=2.5;break}}
- camera.position.set(x-ca*back,y+height,z-sa*back);let f=close?24:10;camera.lookAt(x+ca*f,y+(close?1.5:1.02),z+sa*f);if(driverView&&!walking){let d=carModel.userData,seatEye=driverView===1?new T.Vector3(.12,d.s.height*.827,d.s.width*.235):new T.Vector3(d.s.length*.342,d.s.height*.824,0);
+ camera.position.set(x-ca*back,y+height,z-sa*back);let f=close?24:14;camera.lookAt(x+ca*f,y+(close?1.5:1.15),z+sa*f);if(driverView&&!walking){let d=carModel.userData,seatEye=driverView===1?new T.Vector3(.12,d.s.height*.827,d.s.width*.235):new T.Vector3(d.s.length*.342,d.s.height*.824,0);
  d.tilt.localToWorld(seatEye);camera.position.copy(seatEye);let ahead=new T.Vector3(22,d.s.height*.827-(driverView===1?1.28:.81),driverView===1?d.s.width*.235:0);
  camera.lookAt(d.tilt.localToWorld(ahead))}
  const lookDirection=new T.Vector3();camera.getWorldDirection(lookDirection);const lookHeading=Math.atan2(lookDirection.z,lookDirection.x)-lookYaw,lookElevation=clamp(Math.asin(clamp(lookDirection.y,-1,1))+lookPitch,-1.45,1.45);camera.up.set(0,1,0);camera.lookAt(camera.position.x+Math.cos(lookHeading)*Math.cos(lookElevation),camera.position.y+Math.sin(lookElevation),camera.position.z+Math.sin(lookHeading)*Math.cos(lookElevation));
