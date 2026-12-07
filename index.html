@@ -113,12 +113,13 @@ function building(o){
  const estateLook=!isShop&&!shed&&!hall&&!flat&&o.m!=='thatch'&&!o.hangar&&!!(o.units||o.f),estate=estateLook&&h>4.4;
  const buffRoads=['Farmers Close','Furrow Way'],redRoads=['Paget Drive','Wheatfield Close','Thatchers Drive'],buffBrick=buffRoads.includes(o.road)||(!redRoads.includes(o.road)&&(o.road==='Cully Way'?!o.units:(o.road==='Farmers Way'||o.road==='Highfield Lane')?h<4.4:id%5<2));
  if(estateLook){brick=buffBrick?[0xe3b791,0xdcb08b,0xe6be99,0xd8ab87][id%4]:[0xe08a5e,0xd67d55,0xe39468,0xcf7550][id%4];roof=[0x48484a,0x504e4d,0x434446,0x55524f][id%4]}
- const barley=estateLook&&o.road==='Barley Mead',barn=estateLook&&o.road==='Barn Drive';
+ const barley=estateLook&&o.road==='Barley Mead',barn=estateLook&&o.road==='Barn Drive',rendered=estateLook&&o.road==='Wessex Way'&&id%2===0;
+ if(rendered){brick=[0xe9e6dd,0xe2ded3][id%2];roof=[0x55565a,0x4b4c50][id%2]}
  if(barley){brick=[0xc8694c,0xbd6247,0xcf7354][id%3];roof=[0x8c4f3e,0x7f4737,0x93563f][id%3]}
  if(barn){brick=[0xa9584a,0x9d5143,0xb0604d][id%3]}
  if(o.m==='thatch')brick=0xe7e2cf;
  const house=!isShop&&!shed&&!hall&&!flat&&o.m!=='thatch'&&!o.hangar,frame=house&&id%4===1?0x5a4131:0xe9e5dc,glassCol=0x5f747a;
- const cladding=house&&h>4.4?(id%10<3?'tiles':id%10<5?'boards':id%10===5?'green':null):null,porch=house&&!o.units&&id%3===0;
+ const cladding=house&&h>4.4&&o.road!=='Wessex Way'?(id%10<3?'tiles':id%10===4?'boards':id%20===5?'green':null):null,porch=house&&!o.units&&id%3===0;
  let nx=-Math.sin(o.a),nz=Math.cos(o.a),side=p=>(p[0]-o.c[0])*nx+(p[1]-o.c[1])*nz,peak=flat?0:wrongFlat?Math.min(o.w*.3,2.7):(o.rise??Math.min(o.w*.28,shed?1.1:3.25)),top=p=>h+peak*Math.max(0,1-Math.abs(side(p))/(o.w*.5||1));
  ringTri(rr,(a,b,c)=>{if(flat){tri(...[a,b,c].map(p=>[p[0],h,p[1]]),0x8e8e83,'roof');return}for(let s of [-1,1]){let poly=clipSide([a,b,c],side,s);for(let j=1;j+1<poly.length;j++)tri(...[poly[0],poly[j],poly[j+1]].map(p=>[p[0],top(p),p[1]]),roof,'roof',[poly[0],poly[j],poly[j+1]].map(p=>[(p[0]*Math.cos(o.a)+p[1]*Math.sin(o.a))/3,side(p)*Math.hypot(1,2*peak/o.w)/3]))}});
  for(const polygon of rr){
@@ -130,7 +131,7 @@ function building(o){
  function detail(t,y,w,height,col,off=.035){quad(loc(t,y,off),loc(t+w,y,off),loc(t+w,y+height,off),loc(t,y+height,off),col)}
  const units=o.retail?.units.filter(unit=>unit.edge===i);const wallBottom=units?.length?3.42:-.45;
  if(units)for(const unit of units)storefront(o,unit);
- quad(loc(0,wallBottom),loc(len,wallBottom),loc(len,h),loc(0,h),brick,o.m==='thatch'?'plain':estateLook?'buffBrick':'brick',[[0,0],[len/3,0],[len/3,(h+.45)/3],[0,(h+.45)/3]]);
+ quad(loc(0,wallBottom),loc(len,wallBottom),loc(len,h),loc(0,h),brick,o.m==='thatch'||rendered?'plain':estateLook?'buffBrick':'brick',[[0,0],[len/3,0],[len/3,(h+.45)/3],[0,(h+.45)/3]]);
  if(barley&&h>4.4){detail(0,2.62,len,h-2.79,0xecdcac,.015);detail(0,2.56,len,.08,0xd9cfb8,.02)}
  let mid=len*(side(a)/(side(a)-side(b)));let edge=[0,...(mid>0&&mid<len?[mid]:[]),len];
  for(let j=1;j<edge.length;j++){let s=edge[j-1],e=edge[j];let up=t=>top([a[0]+dx*t,a[1]+dz*t]);const gableBoard=barley?0xf1ead8:estateLook&&id%3===0?[0x6b3426,0x43322a][id%2]:null;
@@ -140,10 +141,11 @@ function building(o){
  if(len>4.1&&i%2===0){detail(.14,.10,.09,h-.21,0x696765,.092);detail(.17,.12,.026,h-.26,0x96958a,.099)}}
 
  const front=o.units?i===o.houseFront:!!(o.f&&nearestSegment(o.f[0],a,b).d<.13);
+ if(house&&front&&h>4.4&&id%7===2&&len>3){const d=loc(len*.82,4.1,.22);beam(d[0],d[2],.55,.07,.55,3.85,0xd4d6d8,Math.atan2(dz,dx));const e=loc(len*.82,4.1,.08);beam(e[0],e[2],.05,.25,.05,4.05,0x8d9093,Math.atan2(dz,dx))}
  if(cladding&&front&&len>3){const y0=2.45,y1=h-.17;
   if(cladding==='tiles'){const t0=2.3,t1=Math.min(y1,3.12);detail(0,t0,len,t1-t0,0x4c3a31,.02);for(let y=t0+.13;y<t1-.02;y+=.13)detail(0,y,len,.022,0x3a2b24,.024)}
-  else if(cladding==='green'){detail(0,y0,len,y1-y0,0x5d5f45,.02);for(let x=.12;x<len;x+=.14)detail(x,y0,.02,y1-y0,0x4a4c37,.024)}
-  else{detail(0,y0,len,y1-y0,0xeeede7,.02);for(let y=y0+.2;y<y1-.02;y+=.2)detail(0,y,len,.025,0xd2d0c8,.024)}
+  else if(cladding==='green'){detail(0,y0,len,y1-y0,0x6e7059,.02);for(let x=.12;x<len;x+=.14)detail(x,y0,.02,y1-y0,0x5d5f4a,.024)}
+  else{detail(0,y0,len,y1-y0,0xdcd9d0,.02);for(let y=y0+.2;y<y1-.02;y+=.2)detail(0,y,len,.025,0xc4c1b8,.024)}
   detail(0,y0-.05,len,.07,0xd8d3c8,.03)}
  if(barley&&front&&!o.units&&len>3){const lo=2.35,hi=2.82,dep=1.25;quad(loc(0,hi,.02),loc(len,hi,.02),loc(len,lo,dep),loc(0,lo,dep),roof,'roof',[[0,0],[len/3,0],[len/3,dep/3],[0,dep/3]]);
   quad(loc(0,lo-.14,dep),loc(len,lo-.14,dep),loc(len,lo,dep),loc(0,lo,dep),0xf4f2ea);
@@ -201,6 +203,7 @@ function building(o){
  if(shed&&!o.hangar&&len>2.8&&i%2===0){detail(.35,.12,Math.min(2.4,len-.7),1.92,0x82786c)}
  if(estate&&o.units===undefined&&!shed&&!flat&&o.f&&len>5.7&&dist(o.f[0],[(a[0]+b[0])/2,(a[1]+b[1])/2])<len/2){let pos=id%2?.42:len-2.85;detail(pos,.05,2.42,2.08,0xe0d8c2,.1);detail(pos+.08,.08,2.26,1.93,[0xeae8e2,0x2c4785,0x6b3b2a,0x3f5a48][id%4],.12)}
  }}
+ if(house&&!flat&&id%3!==1){const x=o.c[0]+Math.cos(o.a)*(id%2?1.2:-1.2),z=o.c[1]+Math.sin(o.a)*(id%2?1.2:-1.2),y=top([x,z]);beam(x,z,.045,.045,1.5,y-.1,0x8d9093);beam(x,z,1.05,.035,.035,y+1.25,0x8d9093,o.a+1.2);for(let k=-2;k<=2;k++)beam(x+Math.cos(o.a+1.2)*k*.22,z+Math.sin(o.a+1.2)*k*.22,.025,.32,.025,y+1.25,0x8d9093,o.a+1.2)}
  if(!flat&&!shed&&(id%5===0||(house&&id%5===3))){let p=ring[0];let x=o.c[0]*.8+p[0]*.2,z=o.c[1]*.8+p[1]*.2,y=top([x,z])-.3;beam(x,z,.75,.55,1.15,y,brick,o.a);beam(x,z,.85,.65,.1,y+1.15,0xb9b2a5,o.a);beam(x+Math.cos(o.a)*.15,z+Math.sin(o.a)*.15,.17,.17,.32,y+1.25,0x9a5a3e,o.a)}
 }
 function branchCard(x,z,y,w,h,a,col=0xffffff,tilt=0){let dx=Math.cos(a)*w*.5,dz=Math.sin(a)*w*.5,ox=-Math.sin(a)*tilt,oz=Math.cos(a)*tilt;
@@ -3181,6 +3184,82 @@ function template(type,low){
  let body=c.group();for(const mesh of body.children)if(typeof mesh.material==='string'){mesh.userData.ind=mesh.material[0];mesh.material=amber}
  body.add(lens.group());bodyCache.set(key,body);return body
 }
+
+// Street life: front-garden boundaries, driveway cars, bins, shrubs, telegraph poles and wires.
+// What goes where follows each street's character (from Street View): 1970s-90s closes are open-plan,
+// older roads have low brick walls and hedges, and overhead phone lines run on the older streets only.
+const openPlanRoads=new Set(['Farmers Close','Furrow Way','Wheatfield Close','Barley Mead','Farmers Way','Cully Way','Thatchers Drive','Barn Drive','Paget Drive']);
+const walledRoads=new Set(['Wessex Way','Cox Green Road','Cox Green Lane','Norden Road','Highfield Lane','Northumbria Road','Mercia Road','St Chad\'s Road']);
+const buriedCableRoads=new Set(['Barley Mead','Wheatfield Close','Farmers Close','Furrow Way','Bracken Road','Loosen Drive']);
+const roadWidth=new Map();for(const r of D.roads)if(r.n&&!roadWidth.has(r.n))roadWidth.set(r.n,r.w||6);
+const lifeHash=(s,k=0)=>{let h=2166136261^k;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296};
+function lifeBox(x,z,w,d,h,y,col,a,kind='plain'){const u=Math.cos(a),v=Math.sin(a);const p=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([l,s])=>[x+l*u-s*v,z+l*v+s*u]);
+ const hi=p.map(q=>[q[0],y+h,q[1]]),lo=p.map(q=>[q[0],y,q[1]]);quad(...hi,col,kind);for(let i=0;i<4;i++){const j=(i+1)%4;quad(lo[i],lo[j],hi[j],hi[i],col,kind,[[0,0],[1,0],[1,h/3],[0,h/3]].map(([s,t],k)=>[(k===1||k===2?Math.hypot(lo[j][0]-lo[i][0],lo[j][2]-lo[i][2]):0)/3,t]))}}
+const lifeFree=(x,z,a,l,w)=>{const poly=boxPoly(x,z,a,l,w);return !solidGrid.get(x,z,3).some(r=>contact(poly,r))};
+const drivewayCars=[];
+for(const o of D.build){
+ if(o.m!=='house'||!o.f||!o.f[0]||!o.f[1])continue;
+ const [door,road]=o.f,len=Math.hypot(door[0]-road[0],door[1]-road[1]);if(len<4)continue;
+ const ux=(door[0]-road[0])/len,uz=(door[1]-road[1])/len,rx=-uz,rz=ux,a=Math.atan2(rz,rx),toHouse=Math.atan2(uz,ux);
+ const off=(roadWidth.get(o.road)||6)/2+2.25,depth=len-off-.4;if(depth<2)continue;
+ const r1=lifeHash(o.i,1),r2=lifeHash(o.i,2),r3=lifeHash(o.i,3),r4=lifeHash(o.i,4);
+ const bx=road[0]+ux*off,bz=road[1]+uz*off,side=r1<.5?1:-1;
+ const frontage=clamp(o.units?7.5:o.w*1.05,5.5,11);
+ const kind=openPlanRoads.has(o.road)?(r2<.75?'open':r2<.92?'hedge':'wall'):walledRoads.has(o.road)?(r2<.6?'wall':r2<.85?'hedge':'open'):(r2<.38?'open':r2<.62?'hedge':r2<.84?'wall':'fence');
+ // Driveway car, beside the front path on the driveway side.
+ const carType=[0,0,0,1,2,3,3,5,0,3,4,1][Math.floor(r3*12)],spec=fleet[carType],hasCar=depth>=spec.length+.9&&r4<.62;
+ let car=null;
+ if(hasCar){const lat=side*(1.0+spec.span/2+.25),along=off+.45+spec.length/2,cx=road[0]+ux*along+rx*lat,cz=road[1]+uz*along+rz*lat,ca=r2<.7?toHouse:toHouse+Math.PI;
+  if(lifeFree(cx,cz,ca,spec.length+.3,spec.span+.2)){car={cx,cz,ca,type:carType,col:carPalette[1+Math.floor(r1*997)%(carPalette.length-1)]};drivewayCars.push(car);addSolid([boxPoly(cx,cz,ca,spec.length,spec.span)])}}
+ defer(bx,bz,()=>{
+  // Boundary along the pavement, with gaps for the path and the driveway.
+  const gaps=[[-.65,.65],side>0?[.9,4.4]:[-4.4,-.9]],segs=[];let s=-frontage/2;
+  for(const [g0,g1] of gaps.sort((p,q)=>p[0]-q[0])){if(g0>s+.3)segs.push([s,g0]);s=Math.max(s,g1)}if(frontage/2>s+.3)segs.push([s,frontage/2]);
+  for(const [s0,s1] of segs){const m=(s0+s1)/2,l=s1-s0,x=bx+rx*m,z=bz+rz*m;
+   if(kind==='wall'){lifeBox(x,z,l,.24,.62,-.05,[0xa65f48,0xb06a50,0x9c5a46][Math.floor(r3*3)],a,'brick');lifeBox(x,z,l+.04,.3,.07,.57,0xb9ada0,a)}
+   else if(kind==='hedge')hedge(x,z,l,a);
+   else if(kind==='fence'){lifeBox(x,z,l,.05,1.05,0,0x7a5c41,a);for(let t=s0;t<=s1+.01;t+=1.8)lifeBox(bx+rx*t,bz+rz*t,.1,.1,1.15,0,0x5e4733,a)}
+   else if(r3<.55){const t=s0+l*(.2+.6*r4);hedge(bx+rx*t+ux*.6,bz+rz*t+uz*.6,1.1+r1*.6,a+.4*(r2-.5))}}
+  // Shrubs by the house front on open-plan and hedged plots.
+  if(kind!=='fence'&&depth>3.2&&r4>.3){const t=-side*(1.4+r2*1.6),q=door[0]-ux*1.1+rx*t,w=door[1]-uz*1.1+rz*t;hedge(q,w,1.2+r3*.8,a)}
+  // Wheelie bins against the house, away from the driveway.
+  if(r1>.45){const n=r2>.5?2:1;for(let k=0;k<n;k++){const t=-side*(1.25+k*.68),x=door[0]-ux*.55+rx*t,z=door[1]-uz*.55+rz*t,col=[0x26292b,0x3d5a3a,0x2f4f7a,0x5f6467][Math.floor((r3+k*.37)*4)%4];
+   lifeBox(x,z,.58,.72,.92,0,col,toHouse);lifeBox(x,z,.62,.78,.06,.92,col,toHouse);lifeBox(x+ux*.36,z+uz*.36,.5,.05,.05,.86,0x1d1f20,toHouse)}}
+  // Paved driveway under the car side.
+  if(hasCar||r3<.5){const m=side*2.65,l=depth,x=road[0]+ux*(off+l/2)+rx*m,z=road[1]+uz*(off+l/2)+rz*m;
+   const hw=1.65,hl=l/2,c=Math.cos(toHouse),sn=Math.sin(toHouse),pt=(i,j)=>[x+c*i*hl-sn*j*hw,.035,z+sn*i*hl+c*j*hw];quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1),[0x9b958c,0x8f8a82,0xa39b8f][Math.floor(r4*3)])}
+ });
+}
+// Driveway cars use the merged low-detail body, baked into the world cell like other scenery.
+for(const car of drivewayCars)defer(car.cx,car.cz,()=>{
+ const m=distantBody(car.type,car.col),g=m.geometry,P=g.attributes.position,C=g.attributes.color,ca=Math.cos(car.ca),sa=Math.sin(car.ca),y0=elevation(car.cx,car.cz);
+ const buf=batch.plain||(batch.plain={p:[],c:[],u:[]});
+ for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);buf.p.push(car.cx+x*ca-z*sa,y+y0,car.cz+x*sa+z*ca);buf.c.push(C.getX(i),C.getY(i),C.getZ(i));buf.u.push(0,0)}
+ // Soft dark footprint under the car.
+ const hl=fleet[car.type].length*.56,hw=fleet[car.type].span*.55,pt=(i,j)=>[car.cx+ca*i*hl-sa*j*hw,.045,car.cz+sa*i*hl+ca*j*hw];quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1),0x55524c);
+});
+// Telegraph poles along older residential streets, with line wires and drops to the houses.
+{const poles=[],near=(x,z,r)=>poles.some(p=>Math.abs(p[0]-x)<r&&Math.abs(p[1]-z)<r&&Math.hypot(p[0]-x,p[1]-z)<r);
+ for(const [x,z] of D.villagePoles)poles.push([x,z,true]);
+ const housesNear=new Grid(40);for(const o of D.build)if(o.m==='house'&&o.f&&o.f[0])housesNear.add(o,[o.f[0]],0);
+ for(const r of D.roads){
+  if(!['residential','unclassified','tertiary'].includes(r.h)||buriedCableRoads.has(r.n)||lifeHash(r.id,9)<.3)continue;
+  const pts=r.p,side=lifeHash(r.id,7)<.5?1:-1,off=(r.w||6)/2+1.7;let carry=14,prev=null;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=dist(a,b);if(L<.01)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
+   for(let t=carry;t<L;t+=38){const x=a[0]+dx*t-dz*off*side,z=a[1]+dz*t+dx*off*side;carry=0;
+    if(near(x,z,24)||!lifeFree(x,z,0,1.2,1.2)){prev=null;continue}
+    poles.push([x,z]);addSolid([boxPoly(x,z,0,.22,.22)]);
+    defer(x,z,()=>{beam(x,z,.22,.22,7.8,0,0x6a5546);beam(x,z,.6,.16,.12,7.35,0x443e39,Math.atan2(dz,dx));beam(x,z,.18,.15,.3,7.0,0x302f2c)});
+    const here=[x,z],wire=(p,q,hp,hq,sag)=>defer((p[0]+q[0])/2,(p[1]+q[1])/2,()=>{const pt=u=>{const wx=p[0]+u*(q[0]-p[0]),wz=p[1]+u*(q[1]-p[1]);return [wx,hp+(hq-hp)*u+(1-u)*elevation(...p)+u*elevation(...q)-elevation(wx,wz)-sag*4*u*(1-u),wz]};
+     for(let k=0;k<8;k++){const m=pt(k/8),n=pt((k+1)/8);quad(m,n,[n[0],n[1]+.035,n[2]],[m[0],m[1]+.035,m[2]],0x26292a)}});
+    if(prev&&dist(prev,here)<60)wire(prev,here,7.42,7.42,.55);
+    prev=here;
+    // Drop wires to a few nearby houses.
+    const drops=housesNear.get(x,z,26).filter(o=>dist(o.f[0],here)<26).slice(0,3);
+    for(const o of drops){const d=o.f[0],tx=d[0]+(o.c[0]-d[0])*.05,tz=d[1]+(o.c[1]-d[1])*.05;wire(here,[tx,tz],7.1,4.9,.25)}
+   }
+   carry=Math.max(0,carry-L)}
+ }}
 
 let steeringInput=0;
 let carModel=vehicle(carPalette[0]),manualSignal=0;
