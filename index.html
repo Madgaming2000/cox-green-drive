@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-215319"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-220007"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f7f4e8;background:#a4c5cf;font:500 14px "DM Sans",Arial,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}#world{display:block;width:100vw;height:100dvh}.hud{position:fixed;inset:0;pointer-events:none}.hud button,.hud a{pointer-events:auto}.plaque,.journey,.nav,.dash,.actions button,.controls button{box-shadow:0 3px 15px #102b3445}.plaque{position:absolute;top:19px;left:20px;background:#123c38f5;border:1px solid #e9ebda88;border-radius:6px;padding:11px 17px 12px;min-width:205px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bfd6c8}.plaque h1{font:700 clamp(23px,3vw,34px)/1.06 Georgia,serif;margin:4px 0 0;letter-spacing:-1.3px}.actions{position:absolute;right:20px;top:20px;display:flex;gap:6px}button,.pill{border:1px solid #e4e8dba8;background:#163e39ed;color:#fff9e8;border-radius:6px;padding:9px 13px;font-weight:700}button:hover,button:focus-visible{background:#315b50;outline:2px solid #f5c477}.active{color:#162e2b;background:#e8bb6b}.journey{position:absolute;right:20px;top:68px;text-align:right;max-width:min(350px,45vw);background:#143934e8;border-right:3px solid #f9bd69;padding:9px 12px;font-size:13px;line-height:1.35}.nav{border:2px solid #eee7cc;border-radius:10px;background:#e9e4d2;position:absolute;left:20px;bottom:38px;padding:0;overflow:hidden}#mini{width:222px;height:141px;display:block}.nav span{display:block;background:#153c35;color:#fffbef;text-align:left;font-size:11px;padding:5px 9px;letter-spacing:1px}.dash{position:absolute;right:20px;bottom:38px;display:flex;gap:13px;align-items:center;background:#153a33ee;border-radius:9px;padding:10px 15px;border:1px solid #eae8d784}.dash b{font:700 40px/.92 "Barlow Condensed",Arial,sans-serif;font-variant-numeric:tabular-nums}.dash small{display:block;color:#dbe1d1;font-size:10px;letter-spacing:1px}.dash button{padding:9px 10px}.credit{position:absolute;bottom:8px;left:20px;font-size:10px;background:#123531d9;border-radius:3px;padding:3px 6px;color:#f1eedf}.credit a{color:inherit}.hints{position:absolute;bottom:9px;right:20px;background:#123531d9;border-radius:3px;padding:3px 7px;color:white;font-size:11px}.controls{position:absolute;bottom:31px;left:10px;right:10px;display:none;justify-content:space-between}.controls div{display:flex;gap:6px}.controls button{touch-action:none;user-select:none;width:49px;height:47px;font-size:19px}.controls button.on{background:#bd7b35}
 dialog{max-height:88dvh;width:min(480px,92vw);border:1px solid #a6b7a1;border-radius:12px;color:#153a32;background:#f8f4e7;padding:22px;box-shadow:0 12px 60px #0a272777}dialog::backdrop{background:#102e2b70}dialog h2{margin:0 0 10px;font:700 28px Georgia,serif}dialog p{line-height:1.6}dialog .dismiss{float:right;padding:5px 10px}dialog a{color:#24594b}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin:6px 0}#atlas{width:min(940px,96vw)}#bigmap{width:100%;height:min(52vh,470px);display:block;background:#e9e4d2;border-radius:6px;touch-action:none;cursor:grab}#atlas header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#atlas h2{margin:0}#atlas select{color:#254438;background:white;border:1px solid #b1b8a8;border-radius:5px;max-width:57%;padding:6px}#atlas footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#153c37;color:#fff4ce;z-index:3}.load h2{font:700 36px Georgia;margin:9px}.load small{color:#d3e1d4}.load[hidden]{display:none}
 @media(pointer:coarse),(max-width:700px){.controls{display:flex}.nav{left:10px;bottom:88px}#mini{width:148px;height:100px}.dash{right:10px;bottom:88px;gap:6px;padding:7px}.dash b{font-size:27px}.dash button{font-size:11px;padding:7px}.plaque{left:10px;top:10px;min-width:0;max-width:50vw;padding:7px 10px}.plaque h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}.actions{top:10px;right:8px;gap:3px}.actions button{font-size:11px;padding:7px}.journey{top:65px;right:8px;font-size:11px}.credit{left:10px}.hints{display:none}}@media(max-height:450px){#mini{width:123px;height:70px}.nav,.dash{bottom:82px}.journey{top:48px}.credit{bottom:4px}}
@@ -2832,7 +2832,7 @@ function lightStreet(x,z,y,force=false){
 function qualityMode(lean){
  if(economy===lean)return;economy=lean;
  for(let c of cells.values())for(let m of c.meshes){let k=m.userData.kind;m.material=m.userData.fixedMaterial||(lean&&lighter[k])||materials[k]}
- for(let group of carGroups){group.userData.lod.levels[1].distance=lean?14:27}
+ for(let group of carGroups){group.userData.lod.levels[1].distance=lean?22:45}
  for(let group of [carModel,...traffic.map(v=>v.model)])group.traverse(o=>{if(o.isMesh&&o.material!==glass&&o.material!==contactMat)o.castShadow=!lean});
  lights.forEach((light,i)=>light.visible=!lean||i===0);
  renderer.shadowMap.autoUpdate=!lean;renderer.shadowMap.needsUpdate=true;probeX=Infinity;stream(player.x,player.z)
@@ -2945,12 +2945,12 @@ function updateSky(dt){
  // Continuous lighting from the sky.
  const sunUp=e>-.04,moon=new T.Vector3(-sd.x,Math.max(.25,-sd.y),-sd.z).normalize();
  keyDir.copy(sunUp?sd:moon);if(keyDir.y<.08)keyDir.y=.08,keyDir.normalize();
- sun.color.copy(sunUp?sunC:new T.Color(0x9fb4e0));sun.intensity=sunUp?(2.5*smooth(-.04,.18,e))*(1-.6*grey):.22*nightAmt;
+ sun.color.copy(sunUp?sunC:new T.Color(0x9fb4e0));sun.intensity=sunUp?(2.5*smooth(-.04,.18,e))*(1-.6*grey):.5*nightAmt;
  hemiSky.copy(hor).lerp(zen,.5);daylight.color.copy(hemiSky).lerp(new T.Color(0xe1edff),.45*day).lerp(new T.Color(0x8ea8cc),.3*lowSun*day);
  daylight.groundColor.copy(hemiGround.set(0xb5ae9b).multiplyScalar(.2+.8*day).lerp(hor,.2));
- daylight.intensity=.3+1.26*day+.25*grey*day;
+ daylight.intensity=.48+1.08*day+.25*grey*day;
  fogTint.copy(hor).lerp(zen,.15);scene.fog.color.copy(fogTint);scene.fog.density=e<-.12?.0037:e<.09?.0034:.0027+grey*.0012;
- renderer.toneMappingExposure=(e<-.12?1.4:e<.09?1.12+(.09-e)*.6:1.18)*(1-.24*grey);
+ renderer.toneMappingExposure=(e<-.12?1.85:e<.09?1.12+(.09-e)*.6:1.18)*(1-.24*grey);
  // Refresh reflections and shadows as the sun moves.
  skyClock.probeAge+=dt;if(skyClock.probeAge>8){skyClock.probeAge=0;probeX=Infinity}
  skyClock.shadowAge=(skyClock.shadowAge||0)+dt;if(skyClock.shadowAge>(economy?1.5:.25)){skyClock.shadowAge=0;renderer.shadowMap.needsUpdate=true}
@@ -2986,7 +2986,7 @@ const headlining=finish(0x888582,2),shell=finish(0xffffff,86,0xd8e3e7),trim=fini
 glass.transparent=true;glass.opacity=.33;glass.depthWrite=false;glass.reflectivity=.55;glass.combine=T.MixOperation;reflective.add(glass);
 const tailRunning=rear.clone();tailRunning.emissive.setHex(0x7d1012);const brake=rear.clone(),blink=amber.clone(),lit=front.clone();brake.emissive.setHex(0xff2422);blink.emissive.setHex(0xff991b);lit.emissive.setHex(0xffe6b0);
 const paintBank=new Map();
-function paint(col){if(!paintBank.has(col)){let m=shell.clone();m.color.set(col);m.specular.set(0xc9cbd2);m.shininess=110;m.reflectivity=.42;m.combine=T.MixOperation;m.onBeforeCompile=(sh,r)=>paintShader(sh,r);m.customProgramCacheKey=()=>'paint';reflective.add(m);if(Number.isFinite(probeX))m.envMap=probes[probeIndex].texture;paintBank.set(col,m)}return paintBank.get(col)}
+function paint(col){if(!paintBank.has(col)){let m=shell.clone();m.color.set(col);m.specular.set(0xc9cbd2);m.shininess=110;m.reflectivity=.16;m.combine=T.MixOperation;m.onBeforeCompile=(sh,r)=>paintShader(sh,r);m.customProgramCacheKey=()=>'paint';reflective.add(m);if(Number.isFinite(probeX))m.envMap=probes[probeIndex].texture;paintBank.set(col,m)}return paintBank.get(col)}
 // Bake small fittings together once per body family. Moving axles and switched lenses stay separate.
 class Parts{
  constructor(){this.by=new Map()}
@@ -3024,7 +3024,7 @@ function wheel(radius,low=false){
  if(!low){for(let j=0;j<5;j++){let a=j*TAU/5;b.ell([Math.cos(a)*R*.12,Math.sin(a)*R*.12,side*.111],[.012,.012,.006],dark)}}
  }let g=b.group();wheelTemplates.set(key,g);return g.clone()
 }
-const farCache=new Map(),farMat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:11,specular:0x363737});
+const farCache=new Map(),farMat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:40,specular:0x6a6c70});
 function distantBody(type,col){
  let key=type+':'+col;if(farCache.has(key))return farCache.get(key).clone();
  let s=fleet[type],g=template(type,true).clone(true);for(let x of [-s.wheelbase/2,s.wheelbase/2])for(let z of [-1,1]){
@@ -3056,7 +3056,7 @@ function vehicle(col,type=0){let s=fleet[type],root=new T.Group(),tilt=new T.Gro
  let distant=distantBody(type,col),state={value:new T.Vector4()};distant.material=farMat.clone();
  distant.material.onBeforeCompile=sh=>{sh.uniforms.fleetLamps=state;sh.vertexShader='attribute float lampID;varying float vLamp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=lampID;');
  sh.fragmentShader='uniform vec4 fleetLamps;varying float vLamp;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vLamp>0.5){if(vLamp<1.5)totalEmissiveRadiance+=fleetLamps.x*vec3(1.,.83,.58);else if(vLamp<2.5)totalEmissiveRadiance+=fleetLamps.y*vec3(1.,.023,.01);else totalEmissiveRadiance+=(vLamp<3.5?fleetLamps.z:fleetLamps.w)*vec3(1.,.39,.018);}');};
- lod.addLevel(distant,economy?14:27,0.13);let occlusion=new T.Mesh(new T.PlaneGeometry(s.length*1.18,s.width*1.47),contactMat);occlusion.rotation.x=-Math.PI/2;occlusion.position.y=.012;tilt.add(occlusion);
+ lod.addLevel(distant,economy?22:45,0.13);let occlusion=new T.Mesh(new T.PlaneGeometry(s.length*1.18,s.width*1.47),contactMat);occlusion.rotation.x=-Math.PI/2;occlusion.position.y=.012;tilt.add(occlusion);
  root.userData={s,type,state,tilt,lod,wheels,reverseL,rearL,frontL,signals,spin:0,steer:0};carGroups.add(root);scene.add(root);return root
 }
 
@@ -3451,14 +3451,14 @@ const finalPass=new T.ShaderMaterial({uniforms:{depth:{value:null},projInv:{valu
   c*=mix(1.,texture2D(ao,vUv).r,.9);
   {float dz=texture2D(depth,vUv).x;if(dz<.9999){vec4 v=projInv*vec4(vUv*2.-1.,dz*2.-1.,1.);v/=v.w;vec3 wp=(camWorld*v).xyz;float dist=length(v.xyz);
    float hf=exp(-max(0.,wp.y-groundY)*.09),f=1.-exp(-dist*fogDen*hf);c=mix(c,fogCol,clamp(f,0.,.85));}}
-  if(sunUv.z>0.){float sd=length((vUv-sunUv.xy)*vec2(1.6,1.));float dirt=sin(vUv.x*37.+1.3)*sin(vUv.y*29.)*.5+.5;c+=vec3(1.,.86,.62)*sunUv.z*(smoothstep(.55,0.,sd)*.12+smoothstep(.7,.0,sd)*dirt*.08);}
+  if(sunUv.z>0.){float sd=length((vUv-sunUv.xy)*vec2(1.6,1.));c+=vec3(1.,.86,.62)*sunUv.z*smoothstep(.6,0.,sd)*.12;}
   c+=texture2D(bloom,vUv).rgb*(.35+.35*night);
   c=aces(c*exposure);
   // Warm, slightly lifted grade with soft highlights.
   c=pow(c,vec3(.95,.98,1.05));c=mix(c,c*vec3(1.08,1.0,.88),.7-.5*night);c=mix(c,c*c*(3.-2.*c),.35);float lum=dot(c,vec3(.299,.587,.114));c*=mix(vec3(.93,1.,1.07),vec3(1.05,1.,.92),smoothstep(.15,.7,lum));
   c*=1.-smoothstep(.12,.62,r)*.38;
-  c+=(hash(vUv*913.)-.5)*.012;
-  gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`});
+  c=pow(max(c,0.),vec3(1./2.2));c+=(hash(vUv*913.)-.5)*.006*(1.-.6*night);
+  gl_FragColor=vec4(c,1.);}`});
 const renderDirect=renderer.render.bind(renderer),postSize=new T.Vector2();
 renderer.render=(sc,cam)=>{
  if(!gfxHigh||cam!==camera||sc!==scene||renderer.getRenderTarget()!==null)return renderDirect(sc,cam);
@@ -3495,7 +3495,7 @@ const wetFromSky=updateSky;updateSky=function(dt){wetFromSky(dt);const cov=skyUn
   rainState.amount+=clamp((raining?(weatherMode==='rain'?1:clamp((cov-.66)/.12,.4,1)):0)-rainState.amount,-dt/8,dt/8);
  rainState.wet=clamp(rainState.wet+(rainState.amount>.15?dt/35*rainState.amount:-dt/150),0,1);
  rain.visible=rainState.amount>.02;rain.position.set(camera.position.x,elevation(camera.position.x,camera.position.z),camera.position.z);rainMat.uniforms.amount.value=rainState.amount;rainMat.uniforms.time.value=(performance.now()/1000)%1000;
- wetUniforms.wetness.value=rainState.wet;windUniform.value=(performance.now()/1000)*(1+rainState.amount*.8);paintUniforms.carWet.value=Math.max(rainState.wet*.6,rainState.amount);placeTufts();wetUniforms.rainNow.value=rainState.amount;wetUniforms.wetTime.value=(performance.now()/1000)%1000;
+ wetUniforms.wetness.value=rainState.wet;if(lampBeam)lampBeam.set(Math.min(1,skyUniforms.night.value*1.3)*(1+rainState.amount*.6));windUniform.value=(performance.now()/1000)*(1+rainState.amount*.8);paintUniforms.carWet.value=Math.max(rainState.wet*.6,rainState.amount);placeTufts();wetUniforms.rainNow.value=rainState.amount;wetUniforms.wetTime.value=(performance.now()/1000)%1000;
  for(const m of wetWalls)m.userData.wet.value=rainState.wet;
  updateSpray();
  wetUniforms.headOn.value=dusk&&!walking&&gfxHigh?1:0;wetUniforms.headPos.value.set(player.x+Math.cos(player.a)*1.8,player.z+Math.sin(player.a)*1.8);wetUniforms.headDir.value.set(Math.cos(player.a),Math.sin(player.a));
@@ -3547,9 +3547,21 @@ function placeTufts(){if(!TUFTS||typeof surfAt==='undefined')return;const cx=cam
 let camShake=0;const paintUniforms={paintSky:wetUniforms.wetSky,carWet:{value:0}};
 function paintShader(sh){Object.assign(sh.uniforms,paintUniforms);sh.vertexShader='varying vec3 pObj;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npObj=position;');
  sh.fragmentShader='uniform vec3 paintSky;uniform float carWet;varying vec3 pObj;\nfloat pH(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}\n'+sh.fragmentShader.replace('#include <opaque_fragment>',
-  `{vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),5.);outgoingLight+=paintSky*fr*.28;
+  `{vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),5.);outgoingLight+=paintSky*fr*.25;
    vec3 cell=floor(pObj*28.);float d=pH(cell);if(carWet>.05&&d>.9){vec3 f=fract(pObj*28.)-.5;float drop=smoothstep(.32,.1,length(f));outgoingLight=mix(outgoingLight,outgoingLight*.85+paintSky*.5,drop*carWet);}}
   #include <opaque_fragment>`)}
+// Street lamps: glowing heads and a soft beam of light under each one at night.
+const lampBeam=(()=>{const n=streetlights.length;if(!n)return null;const g=new T.ConeGeometry(1,1,18,1,true);g.translate(0,-.5,0);
+ const strength={value:0},mat=new T.ShaderMaterial({uniforms:{strength},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false,
+  vertexShader:'varying float t;varying vec3 n,vp;void main(){t=-position.y;vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vp=-mv.xyz;n=normalize(normalMatrix*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float strength;varying float t;varying vec3 n,vp;void main(){float edge=abs(dot(normalize(n),normalize(vp)));float a=pow(1.-t,1.6)*edge*edge*.11*strength;gl_FragColor=vec4(vec3(1.,.8,.55)*a,1.);}'});
+ const beams=new T.InstancedMesh(g,mat,n),m=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3();
+ const dots=[];streetlights.forEach((l,i)=>{const ground=l.baseY??elevation(l.lensX,l.lensZ),h=Math.max(2,l.lensY-ground),r=h*(l.motorway?.55:.5);p.set(l.lensX,l.lensY-.05,l.lensZ);s.set(r,h,r);m.compose(p,q,s);beams.setMatrixAt(i,m);dots.push(l.lensX,l.lensY-.08,l.lensZ)});
+ beams.frustumCulled=false;beams.renderOrder=5;scene.add(beams);
+ const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,210,1)');gr.addColorStop(.15,'rgba(255,205,140,.8)');gr.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(dots,3));const pm=new T.PointsMaterial({map:new T.CanvasTexture(c),size:1.5,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:0});
+ const heads=new T.Points(pg,pm);heads.frustumCulled=false;scene.add(heads);
+ return {set(v){strength.value=v;pm.opacity=v;beams.visible=heads.visible=v>.01}}})();
 // Menu switch.
 {const row=document.createElement('div');row.className='row';row.innerHTML='<button id="gfxHigh">High</button><button id="gfxLow">Low</button>';
  const h=document.createElement('h3');h.textContent='Graphics';const panel=$('menuPanel');panel.append(h,row);
