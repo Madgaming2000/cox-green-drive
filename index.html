@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-184751"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-185231"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f7f4e8;background:#a4c5cf;font:500 14px "DM Sans",Arial,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}#world{display:block;width:100vw;height:100dvh}.hud{position:fixed;inset:0;pointer-events:none}.hud button,.hud a{pointer-events:auto}.plaque,.journey,.nav,.dash,.actions button,.controls button{box-shadow:0 3px 15px #102b3445}.plaque{position:absolute;top:19px;left:20px;background:#123c38f5;border:1px solid #e9ebda88;border-radius:6px;padding:11px 17px 12px;min-width:205px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bfd6c8}.plaque h1{font:700 clamp(23px,3vw,34px)/1.06 Georgia,serif;margin:4px 0 0;letter-spacing:-1.3px}.actions{position:absolute;right:20px;top:20px;display:flex;gap:6px}button,.pill{border:1px solid #e4e8dba8;background:#163e39ed;color:#fff9e8;border-radius:6px;padding:9px 13px;font-weight:700}button:hover,button:focus-visible{background:#315b50;outline:2px solid #f5c477}.active{color:#162e2b;background:#e8bb6b}.journey{position:absolute;right:20px;top:68px;text-align:right;max-width:min(350px,45vw);background:#143934e8;border-right:3px solid #f9bd69;padding:9px 12px;font-size:13px;line-height:1.35}.nav{border:2px solid #eee7cc;border-radius:10px;background:#e9e4d2;position:absolute;left:20px;bottom:38px;padding:0;overflow:hidden}#mini{width:222px;height:141px;display:block}.nav span{display:block;background:#153c35;color:#fffbef;text-align:left;font-size:11px;padding:5px 9px;letter-spacing:1px}.dash{position:absolute;right:20px;bottom:38px;display:flex;gap:13px;align-items:center;background:#153a33ee;border-radius:9px;padding:10px 15px;border:1px solid #eae8d784}.dash b{font:700 40px/.92 "Barlow Condensed",Arial,sans-serif;font-variant-numeric:tabular-nums}.dash small{display:block;color:#dbe1d1;font-size:10px;letter-spacing:1px}.dash button{padding:9px 10px}.credit{position:absolute;bottom:8px;left:20px;font-size:10px;background:#123531d9;border-radius:3px;padding:3px 6px;color:#f1eedf}.credit a{color:inherit}.hints{position:absolute;bottom:9px;right:20px;background:#123531d9;border-radius:3px;padding:3px 7px;color:white;font-size:11px}.controls{position:absolute;bottom:31px;left:10px;right:10px;display:none;justify-content:space-between}.controls div{display:flex;gap:6px}.controls button{touch-action:none;user-select:none;width:49px;height:47px;font-size:19px}.controls button.on{background:#bd7b35}
 dialog{max-height:88dvh;width:min(480px,92vw);border:1px solid #a6b7a1;border-radius:12px;color:#153a32;background:#f8f4e7;padding:22px;box-shadow:0 12px 60px #0a272777}dialog::backdrop{background:#102e2b70}dialog h2{margin:0 0 10px;font:700 28px Georgia,serif}dialog p{line-height:1.6}dialog .dismiss{float:right;padding:5px 10px}dialog a{color:#24594b}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin:6px 0}#atlas{width:min(940px,96vw)}#bigmap{width:100%;height:min(52vh,470px);display:block;background:#e9e4d2;border-radius:6px;touch-action:none;cursor:grab}#atlas header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#atlas h2{margin:0}#atlas select{color:#254438;background:white;border:1px solid #b1b8a8;border-radius:5px;max-width:57%;padding:6px}#atlas footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#153c37;color:#fff4ce;z-index:3}.load h2{font:700 36px Georgia;margin:9px}.load small{color:#d3e1d4}.load[hidden]{display:none}
 @media(pointer:coarse),(max-width:700px){.controls{display:flex}.nav{left:10px;bottom:88px}#mini{width:148px;height:100px}.dash{right:10px;bottom:88px;gap:6px;padding:7px}.dash b{font-size:27px}.dash button{font-size:11px;padding:7px}.plaque{left:10px;top:10px;min-width:0;max-width:50vw;padding:7px 10px}.plaque h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}.actions{top:10px;right:8px;gap:3px}.actions button{font-size:11px;padding:7px}.journey{top:65px;right:8px;font-size:11px}.credit{left:10px}.hints{display:none}}@media(max-height:450px){#mini{width:123px;height:70px}.nav,.dash{bottom:82px}.journey{top:48px}.credit{bottom:4px}}
@@ -3029,9 +3029,9 @@ function ambientFootprint(){
 const contactMat=ambientFootprint();
 let serial=0;
 function vehicle(col,type=0){let s=fleet[type],root=new T.Group(),tilt=new T.Group();root.add(tilt);let lod=new T.LOD();tilt.add(lod);
- let wheels=[],rearL=[],frontL=[],signals=[],id=++serial,plate='QG'+String(10+id%80)+' '+['CXR','MHD','FMR','BKS','GRN'][id%5];
+ let wheels=[],reverseL=[],rearL=[],frontL=[],signals=[],id=++serial,plate='QG'+String(10+id%80)+' '+['CXR','MHD','FMR','BKS','GRN'][id%5];
  for(let low of [false]){let body=template(type,low).clone(true);
- body.traverse(m=>{if(!m.isMesh)return;if(m.material===shell)m.material=paint(col);if(m.material===rear)rearL.push(m);if(m.material===front)frontL.push(m);if(m.userData.ind)signals.push(m)});
+ body.traverse(m=>{if(!m.isMesh)return;if(m.material===shell)m.material=paint(col);if(m.material===rear)rearL.push(m);if(m.material===reverseOff)reverseL.push(m);if(m.material===front)frontL.push(m);if(m.userData.ind)signals.push(m)});
  if(!low){for(let sg of [-1,1]){let g=new T.Mesh(new T.PlaneGeometry(.52,.113),regTexture(plate,sg<0));g.position.set(sg*(s.length/2-.008),.515,0);g.rotation.y=sg*Math.PI/2;body.add(g)}}
  for(let axle of [-1,1])for(let side of [-1,1]){
  let hub=new T.Group(),roll=wheel(s.radius,low);hub.add(roll);body.add(hub);let x=axle*s.wheelbase/2,z=side*(s.width/2-.109);
@@ -3043,7 +3043,7 @@ function vehicle(col,type=0){let s=fleet[type],root=new T.Group(),tilt=new T.Gro
  distant.material.onBeforeCompile=sh=>{sh.uniforms.fleetLamps=state;sh.vertexShader='attribute float lampID;varying float vLamp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=lampID;');
  sh.fragmentShader='uniform vec4 fleetLamps;varying float vLamp;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vLamp>0.5){if(vLamp<1.5)totalEmissiveRadiance+=fleetLamps.x*vec3(1.,.83,.58);else if(vLamp<2.5)totalEmissiveRadiance+=fleetLamps.y*vec3(1.,.023,.01);else totalEmissiveRadiance+=(vLamp<3.5?fleetLamps.z:fleetLamps.w)*vec3(1.,.39,.018);}');};
  lod.addLevel(distant,economy?14:27,0.13);let occlusion=new T.Mesh(new T.PlaneGeometry(s.length*1.18,s.width*1.47),contactMat);occlusion.rotation.x=-Math.PI/2;occlusion.position.y=.012;tilt.add(occlusion);
- root.userData={s,type,state,tilt,lod,wheels,rearL,frontL,signals,spin:0,steer:0};carGroups.add(root);scene.add(root);return root
+ root.userData={s,type,state,tilt,lod,wheels,reverseL,rearL,frontL,signals,spin:0,steer:0};carGroups.add(root);scene.add(root);return root
 }
 
 // Vehicle bodies, rebuilt: each type has its own silhouette drawn from a side profile,
@@ -3065,7 +3065,7 @@ const bodyShapes=[
 ];
 for(const [type,s] of fleet.entries()){const k=bodyShapes[type]||bodyShapes[0],A=s.length/2,floorY=k.sill+.15;
  s.seatX=k.cowl[0]*A-(k.boxy?.78:.92);s.eyeX=s.seatX+.04;s.eyeY=Math.min(s.height-.2,floorY+.2+.66+(k.tall?.18:0))}
-const bodyCache=new Map(),archLiner=finish(0x16191b,2,0x050505),plastic=finish(0x2b2f33,12,0x1c1e20),chrome=metal;
+const reverseOff=finish(0xd9dad6,90,0xa0a0a0),reverseOn=new T.MeshBasicMaterial({color:0xffffff}),bodyCache=new Map(),archLiner=finish(0x16191b,2,0x050505),plastic=finish(0x2b2f33,12,0x1c1e20),chrome=metal;
 glass.color.set(0x24323a);glass.opacity=.7;glass.specular.set(0xc8d6de);glass.shininess=120;seat.color.set(0x2e3134);
 // Smooth multi-material surface from a grid of rings. matFn(i,j) picks a material for the quad
 // between rings i-1,i and points j,j+1 (null skips it). Normals are shared across the whole grid.
@@ -3193,6 +3193,8 @@ function template(type,low){
   if(k.boxy){strip(side*W*.8,side*W*.93,.55,1.0,-1,rear,lens,.012);strip(side*W*.8,side*W*.93,.46,.53,-1,amber,rind,.012)}
   else{const ty=(k.boot?k.rearTop:tailY)-.2;strip(side*W*.5,side*W*.9,ty,ty+.13,-1,rear,lens,.012);strip(side*W*.5,side*W*.6,ty+.02,ty+.11,-1,amber,rind,.014)}
   c.by.set(side>0?'rr':'lr',rind.by.get(amber));
+  // Reversing lights beside the tail lamps.
+  if(k.boxy)strip(side*W*.8,side*W*.93,.36,.44,-1,reverseOff,lens,.012);else{const ty=(k.boot?k.rearTop:tailY)-.2;strip(side*W*.38,side*W*.49,ty+.02,ty+.1,-1,reverseOff,lens,.013)}
  }
  // Grille, lower intake and rear bumper detail.
  for(const sg of [-1,1])strip(-W*.86,W*.86,.235,.32,sg,plastic,c,.005);
@@ -3375,7 +3377,7 @@ function pose(model,o,dt=0,speed=0,steer=0,braking=false,signal=0){
  model.position.set(o.x,bodyY,o.z);model.rotation.y=-o.a;
  d.spin=(d.spin-speed*dt/d.s.radius)%TAU;d.steer+=clamp(steer-d.steer,-dt*2.8,dt*2.8);
  for(let w of d.wheels){if(!near)continue;w.roll.rotation.z=d.spin;if(w.front)w.hub.rotation.y=-d.steer}
- for(let m of d.rearL)m.material=braking?brake:dusk&&!d.parked?tailRunning:rear;for(let m of d.frontL)m.material=dusk&&!d.parked?lit:front;
+ for(let m of d.rearL)m.material=braking?brake:dusk&&!d.parked?tailRunning:rear;for(let m of d.reverseL||[])m.material=o.reversing?reverseOn:reverseOff;for(let m of d.frontL)m.material=dusk&&!d.parked?lit:front;
  let on=clock%1<.50;d.state.value.set(dusk&&!d.parked?1:0,braking?1:dusk&&!d.parked?.22:0,on&&(signal<0||signal===2)?1:0,on&&signal>0?1:0);for(let m of d.signals)m.material=on&&(signal===2||signal===(m.userData.ind==='r'?1:-1))?blink:amber
 }
 function overlap(x,z,a,walkingShape=false,skip=null,spec=skip?.model?.userData.s||carModel.userData.s){
@@ -3911,13 +3913,13 @@ function advance(dt){
  v=Math.max(-5.5,v);
  const wheelbase=carModel.userData.s.wheelbase;
  // The wheel turns at a limited rate (slower at speed) and springs back to centre when released.
- const speedK=clamp(Math.abs(v)/22,0,1),toward=turn===0?1/.3:turn*steeringInput<0?1/.2:1/(.45+.7*speedK);
+ const speedK=clamp(Math.abs(v)/22,0,1),toward=turn===0?1/.35:turn*steeringInput<0?1/.22:1/(.5+1.1*speedK);
  steeringInput+=clamp(turn-steeringInput,-toward*dt,toward*dt);
- // Full parking lock when slow; a realistic cornering limit (about 0.45 g) as speed rises.
- const maxLock=Math.atan2(Math.tan(.55),1+v*v*Math.tan(.55)/(4.4*wheelbase));
+ // Full lock when slow; the faster you go the gentler the steering (about 0.33 g at 30 mph, 0.23 g at 70 mph).
+ const grip=3.4-clamp((Math.abs(v)-8)/24,0,1)*1.15,maxLock=Math.atan2(Math.tan(.5),1+v*v*Math.tan(.5)/(grip*wheelbase));
  manualWheelAngle=steeringInput*maxLock;
  // The body takes a moment to rotate, so the car feels like it has weight.
- const targetYaw=v*Math.tan(manualWheelAngle)/wheelbase;yawRate+=(targetYaw-yawRate)*(-Math.expm1(-dt/.12));
+ const targetYaw=v*Math.tan(manualWheelAngle)/wheelbase;yawRate+=(targetYaw-yawRate)*(-Math.expm1(-dt/(.14+.1*speedK)));
  angle+=yawRate*dt}
  let x=player.x+Math.cos(angle)*v*dt,z=player.z+Math.sin(angle)*v*dt;
  if(!overlap(x,z,angle,walking)&&(Math.abs(x-player.x)+Math.abs(z-player.z)<.0001||inRing([x,z],D.outline[0])||deckCorridor(x,z)||getRoad(x,z)?.d<8)){Object.assign(player,{x,z,a:angle,v})}else{
@@ -3928,7 +3930,7 @@ function advance(dt){
  let upper=onBridge(player.x,player.z,previousFloor-elevation(player.x,player.z));player.y=upper?upper.h-elevation(player.x,player.z):0;
  nearest=getRoad(player.x,player.z,player.a,player.y);
 
- if(!walking){Object.assign(car,player);let da=Math.atan2(Math.sin(player.a-oldA),Math.cos(player.a-oldA)),steer=guided&&Math.abs(player.v)>.1?Math.atan(da*carModel.userData.s.wheelbase/(player.v*dt)):manualWheelAngle;pose(carModel,car,dt,player.v,steer,(down&&oldV>=0)||(Math.abs(player.v)<Math.abs(oldV)-dt*2),manualSignal||((guided||matchMedia('(pointer:coarse)').matches)&&Math.abs(steer)>.13?Math.sign(steer):0))}
+ if(!walking){Object.assign(car,player);car.reversing=player.v<-.15&&keys.has('down');let da=Math.atan2(Math.sin(player.a-oldA),Math.cos(player.a-oldA)),steer=guided&&Math.abs(player.v)>.1?Math.atan(da*carModel.userData.s.wheelbase/(player.v*dt)):manualWheelAngle;pose(carModel,car,dt,player.v,steer,(down&&oldV>=0)||(Math.abs(player.v)<Math.abs(oldV)-dt*2),manualSignal||((guided||matchMedia('(pointer:coarse)').matches)&&Math.abs(steer)>.13?Math.sign(steer):0))}
  if(job===1&&walking&&Math.hypot(player.x-shop.p[0],player.z-shop.p[1])<30){job=2;syncUI()}
  if(job===2&&walking&&Math.hypot(player.x-shop.p[0],player.z-shop.p[1])<2){job=3;syncUI()}
  if(job===3&&walking&&Math.hypot(player.x-shop.end[0],player.z-shop.end[1])<1.7){job=0;selected=null;notify('Shop run complete · back on the pavement',8);syncUI()}
@@ -3970,7 +3972,7 @@ $('lookToggle').onclick=toggleFreeLook;
 document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!modal()){e.preventDefault();toggleFreeLook()}});
 
 let cameraYaw=0;function view(dt){
- let difference=Math.atan2(Math.sin(player.a-cameraYaw),Math.cos(player.a-cameraYaw));cameraYaw=snap?player.a:cameraYaw+difference*(1-Math.exp(-dt*(walking?12:5)));let ca=Math.cos(cameraYaw),sa=Math.sin(cameraYaw),x=player.x,z=player.z,y=player.y+elevation(x,z);
+ let difference=Math.atan2(Math.sin(player.a-cameraYaw),Math.cos(player.a-cameraYaw));cameraYaw=snap?player.a:cameraYaw+difference*(1-Math.exp(-dt*(walking?12:driverView?8:3.6)));let ca=Math.cos(cameraYaw),sa=Math.sin(cameraYaw),x=player.x,z=player.z,y=player.y+elevation(x,z);
  let close=walking||driverView>0;let back=close?(walking?-.12:-.78):7.0,height=walking?1.68:driverView?1.34:2.75;
  {const target=close?63:66+clamp(Math.abs(player.v)*.22,0,9);if(Math.abs(camera.fov-target)>.05){camera.fov+=(target-camera.fov)*(1-Math.exp(-dt*3));camera.updateProjectionMatrix()}}
  // Pull the chase camera in before it can pass through a house or hedge.
