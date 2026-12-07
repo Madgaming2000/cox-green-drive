@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-201654"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-214301"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f7f4e8;background:#a4c5cf;font:500 14px "DM Sans",Arial,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}#world{display:block;width:100vw;height:100dvh}.hud{position:fixed;inset:0;pointer-events:none}.hud button,.hud a{pointer-events:auto}.plaque,.journey,.nav,.dash,.actions button,.controls button{box-shadow:0 3px 15px #102b3445}.plaque{position:absolute;top:19px;left:20px;background:#123c38f5;border:1px solid #e9ebda88;border-radius:6px;padding:11px 17px 12px;min-width:205px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bfd6c8}.plaque h1{font:700 clamp(23px,3vw,34px)/1.06 Georgia,serif;margin:4px 0 0;letter-spacing:-1.3px}.actions{position:absolute;right:20px;top:20px;display:flex;gap:6px}button,.pill{border:1px solid #e4e8dba8;background:#163e39ed;color:#fff9e8;border-radius:6px;padding:9px 13px;font-weight:700}button:hover,button:focus-visible{background:#315b50;outline:2px solid #f5c477}.active{color:#162e2b;background:#e8bb6b}.journey{position:absolute;right:20px;top:68px;text-align:right;max-width:min(350px,45vw);background:#143934e8;border-right:3px solid #f9bd69;padding:9px 12px;font-size:13px;line-height:1.35}.nav{border:2px solid #eee7cc;border-radius:10px;background:#e9e4d2;position:absolute;left:20px;bottom:38px;padding:0;overflow:hidden}#mini{width:222px;height:141px;display:block}.nav span{display:block;background:#153c35;color:#fffbef;text-align:left;font-size:11px;padding:5px 9px;letter-spacing:1px}.dash{position:absolute;right:20px;bottom:38px;display:flex;gap:13px;align-items:center;background:#153a33ee;border-radius:9px;padding:10px 15px;border:1px solid #eae8d784}.dash b{font:700 40px/.92 "Barlow Condensed",Arial,sans-serif;font-variant-numeric:tabular-nums}.dash small{display:block;color:#dbe1d1;font-size:10px;letter-spacing:1px}.dash button{padding:9px 10px}.credit{position:absolute;bottom:8px;left:20px;font-size:10px;background:#123531d9;border-radius:3px;padding:3px 6px;color:#f1eedf}.credit a{color:inherit}.hints{position:absolute;bottom:9px;right:20px;background:#123531d9;border-radius:3px;padding:3px 7px;color:white;font-size:11px}.controls{position:absolute;bottom:31px;left:10px;right:10px;display:none;justify-content:space-between}.controls div{display:flex;gap:6px}.controls button{touch-action:none;user-select:none;width:49px;height:47px;font-size:19px}.controls button.on{background:#bd7b35}
 dialog{max-height:88dvh;width:min(480px,92vw);border:1px solid #a6b7a1;border-radius:12px;color:#153a32;background:#f8f4e7;padding:22px;box-shadow:0 12px 60px #0a272777}dialog::backdrop{background:#102e2b70}dialog h2{margin:0 0 10px;font:700 28px Georgia,serif}dialog p{line-height:1.6}dialog .dismiss{float:right;padding:5px 10px}dialog a{color:#24594b}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin:6px 0}#atlas{width:min(940px,96vw)}#bigmap{width:100%;height:min(52vh,470px);display:block;background:#e9e4d2;border-radius:6px;touch-action:none;cursor:grab}#atlas header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#atlas h2{margin:0}#atlas select{color:#254438;background:white;border:1px solid #b1b8a8;border-radius:5px;max-width:57%;padding:6px}#atlas footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#153c37;color:#fff4ce;z-index:3}.load h2{font:700 36px Georgia;margin:9px}.load small{color:#d3e1d4}.load[hidden]{display:none}
 @media(pointer:coarse),(max-width:700px){.controls{display:flex}.nav{left:10px;bottom:88px}#mini{width:148px;height:100px}.dash{right:10px;bottom:88px;gap:6px;padding:7px}.dash b{font-size:27px}.dash button{font-size:11px;padding:7px}.plaque{left:10px;top:10px;min-width:0;max-width:50vw;padding:7px 10px}.plaque h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}.actions{top:10px;right:8px;gap:3px}.actions button{font-size:11px;padding:7px}.journey{top:65px;right:8px;font-size:11px}.credit{left:10px}.hints{display:none}}@media(max-height:450px){#mini{width:123px;height:70px}.nav,.dash{bottom:82px}.journey{top:48px}.credit{bottom:4px}}
@@ -200,6 +200,7 @@ function building(o){
  if(hasDoor){detail(cx-.52,.1,1.04,2.1,0xe0d8c9);detail(cx-.43,.12,.86,1.94,[0x455e57,0x92614c,0xe1dccb][id%3],.047);detail(cx-.27,1.12,.53,.69,0x7696a3,.06);continue}
  detail(cx-w/2,y,w,1.18,house?frame:0xe7e1cf);detail(cx-w/2+.08,y+.09,w-.16,1.0,shopWall&&f===0?0x9ebfbc:house?glassCol:0x7b9195,.052);
  if(barn){detail(cx-w/2-.42,y,.36,1.18,0xf2f1ec,.05);detail(cx+w/2+.06,y,.36,1.18,0xf2f1ec,.05)}
+ if(house){const cc=[0xeee8dc,0xd9cbae,0x7b3c3c,0x5d6e80,0xe6e0d2][(id+Math.round(cx*3))%5],cw=(w-.16)*(.18+((id+f)%3)*.06);detail(cx-w/2+.08,y+.09,cw,1.0,cc,.056);detail(cx+w/2-.08-cw,y+.09,cw,1.0,cc,.056)}
  if(house){const sill=loc(cx,y-.08,.09);beam(sill[0],sill[2],w+.18,.15,.06,y-.09,0xd3cec4,Math.atan2(dz,dx))}let paneId=(id+i*11+f*7+j)%7;
  if(paneId<4){let width=(w-.16)*(.11+.04*(paneId%3));for(let edge of [cx-w/2+.083,cx+w/2-.086-width]){detail(edge,y+.09,width,.99,[0xbdb4a5,0xaca69d,0xc6bda9,0x9d9995][paneId],.056);detail(edge+.035,y+.09,.016,.99,0xd5cbbc,.057)}}
  if(paneId===4)for(let line=0;line<6;line++)detail(cx-w/2+.08,y+.79+line*.054,w-.16,.033,0xbcb4a8,.060);
@@ -2927,10 +2928,12 @@ function updateSky(dt){
  const h=skyClock.hours,e=sunElevation(h),az=Math.PI*((h-6)/14.5)-Math.PI*.12;
  const sd=skyUniforms.sunDir.value.set(Math.cos(az)*Math.cos(e),Math.sin(e),-Math.sin(az)*Math.cos(e)*.85+.35).normalize();
  // Weather: cloud cover wanders slowly between clear spells and grey ones.
- const t=skyClock.elapsed,cover=clamp(.42+.22*Math.sin(t*.011+1.3)+.12*Math.sin(t*.037),.12,.82);skyUniforms.coverage.value=cover;
+ const t=skyClock.elapsed,mode=window.coxWeather||'auto';let cover=clamp(.42+.22*Math.sin(t*.011+1.3)+.12*Math.sin(t*.037),.12,.82);if(mode==='rain')cover=Math.max(cover,.84);if(mode==='dry')cover=Math.min(cover,.5);skyUniforms.coverage.value=cover;
  const zen=skyAt(e,1),hor=skyAt(e,2),sunC=skyAt(e,3),grey=cover>.6?(cover-.6)/.22:0;
  const overcast=new T.Color(0x8e959c).multiplyScalar(clamp(.25+e*2,.06,1));
  zen.lerp(overcast,grey*.55);hor.lerp(overcast,grey*.45);
+ // Storm light: slate clouds overhead, a warm glow on the horizon where a low sun breaks through.
+ const lowSun=1-smooth(.04,.4,e),storm=grey*smooth(-.04,.04,e);zen.lerp(new T.Color(0x2b323d),storm*.45);hor.lerp(sunC,storm*lowSun*.32);
  skyUniforms.zenithCol.value.copy(zen);skyUniforms.horizonCol.value.copy(hor);skyUniforms.sunCol.value.copy(sunC);
  const nightAmt=1-smooth(-.2,-.04,e);skyUniforms.night.value=nightAmt*(1-grey*.8);skyUniforms.sunVis.value=smooth(-.06,.02,e)*(1-grey*.75);
  const day=smooth(-.08,.3,e);
@@ -2943,11 +2946,11 @@ function updateSky(dt){
  const sunUp=e>-.04,moon=new T.Vector3(-sd.x,Math.max(.25,-sd.y),-sd.z).normalize();
  keyDir.copy(sunUp?sd:moon);if(keyDir.y<.08)keyDir.y=.08,keyDir.normalize();
  sun.color.copy(sunUp?sunC:new T.Color(0x9fb4e0));sun.intensity=sunUp?(2.5*smooth(-.04,.18,e))*(1-.6*grey):.22*nightAmt;
- hemiSky.copy(hor).lerp(zen,.5);daylight.color.copy(hemiSky).lerp(new T.Color(0xe1edff),.45*day);
+ hemiSky.copy(hor).lerp(zen,.5);daylight.color.copy(hemiSky).lerp(new T.Color(0xe1edff),.45*day).lerp(new T.Color(0x8ea8cc),.3*lowSun*day);
  daylight.groundColor.copy(hemiGround.set(0xb5ae9b).multiplyScalar(.2+.8*day).lerp(hor,.2));
  daylight.intensity=.3+1.26*day+.25*grey*day;
  fogTint.copy(hor).lerp(zen,.15);scene.fog.color.copy(fogTint);scene.fog.density=e<-.12?.0037:e<.09?.0034:.0027+grey*.0012;
- renderer.toneMappingExposure=e<-.12?1.4:e<.09?1.12+(.09-e)*.6:1.18;
+ renderer.toneMappingExposure=(e<-.12?1.4:e<.09?1.12+(.09-e)*.6:1.18)*(1-.24*grey);
  // Refresh reflections and shadows as the sun moves.
  skyClock.probeAge+=dt;if(skyClock.probeAge>8){skyClock.probeAge=0;probeX=Infinity}
  skyClock.shadowAge=(skyClock.shadowAge||0)+dt;if(skyClock.shadowAge>(economy?1.5:.25)){skyClock.shadowAge=0;renderer.shadowMap.needsUpdate=true}
@@ -3284,6 +3287,12 @@ for(const car of drivewayCars)defer(car.cx,car.cz,()=>{
  const hl=fleet[car.type].length*.56,hw=fleet[car.type].span*.55,pt=(i,j,y)=>[car.cx+ca*i*hl-sa*j*hw,y,car.cz+sa*i*hl+ca*j*hw];
  quad(pt(-1.15,-1.5,.03),pt(1.15,-1.5,.03),pt(1.15,1.5,.03),pt(-1.15,1.5,.03),0x9b958c);quad(pt(-1,-1,.045),pt(1,-1,.045),pt(1,1,.045),pt(-1,1,.045),0x6d6961);
 });
+// Drain gullies along the kerbs of local roads, every 25-30 m on alternating sides.
+for(const r of D.roads){if(!['residential','unclassified','tertiary','secondary'].includes(r.h)||r.r==='roundabout')continue;let carry=8,side=1;
+ for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=dist(a,b);if(L<.01)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
+  for(let t=carry;t<L;t+=27){carry=0;side=-side;const off=(r.w||6)/2-.32,x=a[0]+dx*t-dz*off*side,z=a[1]+dz*t+dx*off*side,ang=Math.atan2(dz,dx);
+   if(!surfAt(x,z).has('road'))continue;defer(x,z,()=>{const c=Math.cos(ang),s=Math.sin(ang),p=(i,j,y=.05)=>[x+c*i-s*j,y,z+s*i+c*j];quad(p(-.38,-.22),p(.38,-.22),p(.38,.22),p(-.38,.22),0x2f3133);for(let k=-3;k<=3;k++)quad(p(k*.1-.02,-.18,.055),p(k*.1+.02,-.18,.055),p(k*.1+.02,.18,.055),p(k*.1-.02,.18,.055),0x5b5e60)})}
+  carry=Math.max(0,carry-L)}}
 // Telegraph poles: residential streets only, at the kerb edge of the real road, clear of junctions, islands, paths and drives.
 {const poles=[],near=(x,z,r)=>poles.some(p=>Math.abs(p[0]-x)<r&&Math.abs(p[1]-z)<r&&Math.hypot(p[0]-x,p[1]-z)<r);
  for(const [x,z] of D.villagePoles)poles.push([x,z,true]);
@@ -3400,33 +3409,48 @@ requestAnimationFrame(debrisTick);
 // Graphics: High uses all of it; Low draws straight to the screen as before. The choice is remembered.
 let gfxHigh=!economy;try{const saved=localStorage.getItem('coxGreenGfx');if(saved)gfxHigh=saved==='high'}catch(e){}
 // --- Wet roads: darker damp tarmac with puddles that reflect the sky at low angles.
-const wetUniforms={wetness:{value:.5},wetSky:{value:new T.Color(.6,.65,.7)},headPos:{value:new T.Vector2()},headDir:{value:new T.Vector2(1,0)},headOn:{value:0}};
+const wetUniforms={wetness:{value:.5},wetSky:{value:new T.Color(.6,.65,.7)},headPos:{value:new T.Vector2()},headDir:{value:new T.Vector2(1,0)},headOn:{value:0},rainNow:{value:0},wetTime:{value:0}};
 for(const kind of ['surface','asphalt']){const m=materials[kind],before=m.onBeforeCompile;
  m.onBeforeCompile=(sh,r)=>{if(before)before(sh,r);Object.assign(sh.uniforms,wetUniforms);
-  sh.fragmentShader='uniform float wetness,headOn;uniform vec3 wetSky;uniform vec2 headPos,headDir;\nfloat wHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat wNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wHash(i),wHash(i+vec2(1,0)),f.x),mix(wHash(i+vec2(0,1)),wHash(i+vec2(1,1)),f.x),f.y);}\n'+
+  sh.fragmentShader='uniform float wetness,headOn,rainNow,wetTime;uniform vec3 wetSky;uniform vec2 headPos,headDir;\nfloat wHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat wNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wHash(i),wHash(i+vec2(1,0)),f.x),mix(wHash(i+vec2(0,1)),wHash(i+vec2(1,1)),f.x),f.y);}\n'+
    sh.fragmentShader.replace('#include <opaque_fragment>',`{float n=wNoise(lampWorld.xz*.11)*.65+wNoise(lampWorld.xz*.37)*.35;float pud=smoothstep(.56,.68,n);
     vec3 V=normalize(vViewPosition);float fres=pow(1.-clamp(dot(normal,V),0.,1.),4.);float w=wetness*(.3+.7*pud);
-    outgoingLight*=1.-w*.32;outgoingLight+=wetSky*fres*w*(.5+pud*1.3);
+    {vec2 pc=floor(lampWorld.xz/vec2(3.2,2.1));float pr=wHash(pc);if(pr>.86)outgoingLight*=pr>.93?.86:1.08;
+     float cr=abs(wNoise(lampWorld.xz*.9)-.5);outgoingLight*=1.-smoothstep(.012,0.,cr)*.35*step(.45,wNoise(lampWorld.xz*.13+9.));}
+    float rip=0.;if(rainNow>.02&&pud>.2){for(int k=0;k<2;k++){vec2 g=lampWorld.xz*(1.6+float(k)*.9)+float(k)*7.3;vec2 id=floor(g),f=fract(g)-.5;float t=fract(wetTime*(.9+wHash(id)*.6)+wHash(id+3.1));vec2 o=vec2(wHash(id+1.7),wHash(id+5.3))-.5;float dd=length(f-o*.5);
+     rip+=smoothstep(.05,0.,abs(dd-t*.45))*(1.-t);}}
+    outgoingLight*=1.-w*.32;outgoingLight+=wetSky*fres*w*(.5+pud*1.3)+wetSky*rip*pud*rainNow*.55;
     vec2 hd=lampWorld.xz-headPos;float al=dot(hd,headDir),sd=abs(hd.x*headDir.y-hd.y*headDir.x);
     if(headOn>0.&&al>1.5&&al<38.){float beam=exp(-sd*sd/pow(.9+al*.09,2.))*smoothstep(38.,6.,al);outgoingLight+=vec3(1.,.9,.72)*beam*w*(.8+pud)*headOn*(.35+fres);}}
    #include <opaque_fragment>`)};
  m.customProgramCacheKey=()=>'wet-'+kind;m.needsUpdate=true}
 // --- Post-processing: render the scene to an HDR target, add bloom, then grade, grain and vignette onto the screen.
-const postRT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),bloomA=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),bloomB=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});
+const postRT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4)}),aoA=new T.WebGLRenderTarget(4,4),aoB=new T.WebGLRenderTarget(4,4),bloomA=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),bloomB=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});
 const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1),quadScene=new T.Scene(),postQuad=new T.Mesh(new T.PlaneGeometry(2,2));quadScene.add(postQuad);
 const fullVert='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const brightPass=new T.ShaderMaterial({uniforms:{tex:{value:null}},vertexShader:fullVert,fragmentShader:'uniform sampler2D tex;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(c*smoothstep(1.,2.,l),1.);}'});
 const blurPass=new T.ShaderMaterial({uniforms:{tex:{value:null},dir:{value:new T.Vector2()}},vertexShader:fullVert,fragmentShader:'uniform sampler2D tex;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv).rgb*.227;c+=(texture2D(tex,vUv+dir*1.38).rgb+texture2D(tex,vUv-dir*1.38).rgb)*.316;c+=(texture2D(tex,vUv+dir*3.23).rgb+texture2D(tex,vUv-dir*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}'});
-const finalPass=new T.ShaderMaterial({uniforms:{scene:{value:null},bloom:{value:null},exposure:{value:1},time:{value:0},night:{value:0}},vertexShader:fullVert,
- fragmentShader:`uniform sampler2D scene,bloom;uniform float exposure,time,night;varying vec2 vUv;
+const aoPass=new T.ShaderMaterial({uniforms:{depth:{value:null},proj:{value:new T.Matrix4()},projInv:{value:new T.Matrix4()},texel:{value:new T.Vector2()}},vertexShader:fullVert,
+ fragmentShader:`uniform sampler2D depth;uniform mat4 proj,projInv;uniform vec2 texel;varying vec2 vUv;
+ vec3 viewPos(vec2 uv){float d=texture2D(depth,uv).x;vec4 p=projInv*vec4(uv*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){float d=texture2D(depth,vUv).x;if(d>=.9999){gl_FragColor=vec4(1.);return;}
+  vec3 P=viewPos(vUv),N=normalize(cross(viewPos(vUv+vec2(texel.x,0.))-P,viewPos(vUv+vec2(0.,texel.y))-P));
+  float occ=0.,R=1.3,a0=h(vUv*731.)*6.283;
+  for(int i=0;i<10;i++){float fi=float(i),a=a0+fi*2.4,r=R*(.25+.75*fract(fi*.618+h(vUv)));vec3 dir=normalize(vec3(cos(a),sin(a),.6+.4*fract(fi*.37)));
+   if(dot(dir,N)<0.)dir=-dir;vec3 S=P+dir*r;vec4 q=proj*vec4(S,1.);vec2 suv=q.xy/q.w*.5+.5;if(suv.x<0.||suv.y<0.||suv.x>1.||suv.y>1.)continue;
+   float sz=viewPos(suv).z;occ+=step(S.z+.06,sz)*smoothstep(0.,1.,R/abs(P.z-sz));}
+  gl_FragColor=vec4(vec3(pow(1.-occ/10.,1.6)),1.);}`});
+const finalPass=new T.ShaderMaterial({uniforms:{ao:{value:null},scene:{value:null},bloom:{value:null},exposure:{value:1},time:{value:0},night:{value:0}},vertexShader:fullVert,
+ fragmentShader:`uniform sampler2D scene,bloom,ao;uniform float exposure,time,night;varying vec2 vUv;
  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
  float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+time)*43758.5453);}
  void main(){vec2 d=(vUv-.5);float r=dot(d,d);
-  vec3 c=texture2D(scene,vUv).rgb;
+  vec3 c=texture2D(scene,vUv).rgb*mix(1.,texture2D(ao,vUv).r,.9);
   c+=texture2D(bloom,vUv).rgb*(.35+.35*night);
   c=aces(c*exposure);
   // Warm, slightly lifted grade with soft highlights.
-  c=pow(c,vec3(.95,.98,1.05));c=mix(c,c*vec3(1.08,1.0,.88),.7-.5*night);c=mix(c,c*c*(3.-2.*c),.35);
+  c=pow(c,vec3(.95,.98,1.05));c=mix(c,c*vec3(1.08,1.0,.88),.7-.5*night);c=mix(c,c*c*(3.-2.*c),.35);float lum=dot(c,vec3(.299,.587,.114));c*=mix(vec3(.93,1.,1.07),vec3(1.05,1.,.92),smoothstep(.15,.7,lum));
   c*=1.-smoothstep(.12,.62,r)*.38;
   c+=(hash(vUv*913.)-.5)*.012;
   gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`});
@@ -3434,45 +3458,69 @@ const renderDirect=renderer.render.bind(renderer),postSize=new T.Vector2();
 renderer.render=(sc,cam)=>{
  if(!gfxHigh||cam!==camera||sc!==scene||renderer.getRenderTarget()!==null)return renderDirect(sc,cam);
  renderer.getDrawingBufferSize(postSize);const w=postSize.x,h=postSize.y;
- if(postRT.width!==w||postRT.height!==h){postRT.setSize(w,h);bloomA.setSize(w>>2,h>>2);bloomB.setSize(w>>2,h>>2)}
+ if(postRT.width!==w||postRT.height!==h){postRT.setSize(w,h);bloomA.setSize(w>>2,h>>2);bloomB.setSize(w>>2,h>>2);aoA.setSize(w>>1,h>>1);aoB.setSize(w>>1,h>>1)}
  const tm=renderer.toneMapping;renderer.toneMapping=T.NoToneMapping;
  renderer.setRenderTarget(postRT);renderDirect(sc,cam);
  postQuad.material=brightPass;brightPass.uniforms.tex.value=postRT.texture;renderer.setRenderTarget(bloomA);renderDirect(quadScene,quadCam);
  for(let k=0;k<2;k++){postQuad.material=blurPass;blurPass.uniforms.tex.value=bloomA.texture;blurPass.uniforms.dir.value.set(1.5/(w>>2),0);renderer.setRenderTarget(bloomB);renderDirect(quadScene,quadCam);
   blurPass.uniforms.tex.value=bloomB.texture;blurPass.uniforms.dir.value.set(0,1.5/(h>>2));renderer.setRenderTarget(bloomA);renderDirect(quadScene,quadCam)}
+ postQuad.material=aoPass;aoPass.uniforms.depth.value=postRT.depthTexture;aoPass.uniforms.proj.value.copy(cam.projectionMatrix);aoPass.uniforms.projInv.value.copy(cam.projectionMatrixInverse);aoPass.uniforms.texel.value.set(2/w,2/h);renderer.setRenderTarget(aoA);renderDirect(quadScene,quadCam);
+ postQuad.material=blurPass;blurPass.uniforms.tex.value=aoA.texture;blurPass.uniforms.dir.value.set(1/(w>>1),0);renderer.setRenderTarget(aoB);renderDirect(quadScene,quadCam);blurPass.uniforms.tex.value=aoB.texture;blurPass.uniforms.dir.value.set(0,1/(h>>1));renderer.setRenderTarget(aoA);renderDirect(quadScene,quadCam);
+ finalPass.uniforms.ao.value=aoA.texture;
  renderer.setRenderTarget(null);postQuad.material=finalPass;Object.assign(finalPass.uniforms.scene,{value:postRT.texture});finalPass.uniforms.bloom.value=bloomA.texture;
  finalPass.uniforms.exposure.value=renderer.toneMappingExposure;finalPass.uniforms.time.value=(performance.now()/1000)%100;finalPass.uniforms.night.value=skyUniforms.night.value;
  renderDirect(quadScene,quadCam);renderer.toneMapping=tm};
 // The CSS vignette is replaced by the shader one on High.
+if(gfxHigh&&sun.shadow.mapSize.x<2048){sun.shadow.mapSize.set(2048,2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 const cssGrade=$('grade');if(cssGrade)cssGrade.style.display=gfxHigh?'none':'';
 // Weather drives the wetness: always a little damp, properly wet under heavy cloud; sky colour feeds the reflections.
 // Rain: falls when the cloud is heavy; roads get wet while it rains and slowly dry afterwards.
-let weatherMode=new URLSearchParams(location.search).has('rain')?'rain':'auto';try{weatherMode=localStorage.getItem('coxGreenWeather')||weatherMode}catch(e){}
+let weatherMode=new URLSearchParams(location.search).has('rain')?'rain':'auto';try{if(weatherMode==='auto')weatherMode=localStorage.getItem('coxGreenWeather')||weatherMode}catch(e){}window.coxWeather=weatherMode;
 const rainState={amount:0,wet:weatherMode==='rain'?1:0},RAIN=gfxHigh?2600:1200,rainGeo=new T.BufferGeometry(),rainPos=new Float32Array(RAIN*6),rainSeed=new Float32Array(RAIN*2);
 for(let i=0;i<RAIN;i++){const x=Math.random()*70-35,y=Math.random()*30,z=Math.random()*70-35;rainPos.set([x,y,z,x,y,z],i*6);rainSeed[i*2]=0;rainSeed[i*2+1]=1}
 rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));rainGeo.setAttribute('tail',new T.BufferAttribute(rainSeed,1));
 const rainMat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{time:{value:0},amount:{value:0},wind:{value:new T.Vector2(.6,.3)}},
  vertexShader:'attribute float tail;uniform float time;uniform vec2 wind;varying float vA;void main(){vec3 p=position;float y=mod(p.y-time*14.,30.)-6.;p.y=y+tail*.55;p.xz+=wind*(tail*.06);vA=tail;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
- fragmentShader:'uniform float amount;varying float vA;void main(){gl_FragColor=vec4(.78,.82,.88,amount*.32*(1.-vA*.6));}'});
+ fragmentShader:'uniform float amount;varying float vA;void main(){gl_FragColor=vec4(.8,.84,.9,amount*.45*(1.-vA*.6));}'});
 const rain=new T.LineSegments(rainGeo,rainMat);rain.frustumCulled=false;rain.visible=false;scene.add(rain);
 const wetFromSky=updateSky;updateSky=function(dt){wetFromSky(dt);const cov=skyUniforms.coverage.value,raining=weatherMode==='rain'||(weatherMode==='auto'&&cov>.66);
- if(weatherMode==='rain'){skyUniforms.coverage.value=Math.max(cov,.8)}if(weatherMode==='dry')skyUniforms.coverage.value=Math.min(cov,.5);
- rainState.amount+=clamp((raining?(weatherMode==='rain'?1:clamp((cov-.66)/.12,.4,1)):0)-rainState.amount,-dt/8,dt/8);
+  rainState.amount+=clamp((raining?(weatherMode==='rain'?1:clamp((cov-.66)/.12,.4,1)):0)-rainState.amount,-dt/8,dt/8);
  rainState.wet=clamp(rainState.wet+(rainState.amount>.15?dt/35*rainState.amount:-dt/150),0,1);
  rain.visible=rainState.amount>.02;rain.position.set(camera.position.x,elevation(camera.position.x,camera.position.z),camera.position.z);rainMat.uniforms.amount.value=rainState.amount;rainMat.uniforms.time.value=(performance.now()/1000)%1000;
- wetUniforms.wetness.value=rainState.wet;
+ wetUniforms.wetness.value=rainState.wet;wetUniforms.rainNow.value=rainState.amount;wetUniforms.wetTime.value=(performance.now()/1000)%1000;
+ for(const m of wetWalls)m.userData.wet.value=rainState.wet;
+ updateSpray();
  wetUniforms.headOn.value=dusk&&!walking&&gfxHigh?1:0;wetUniforms.headPos.value.set(player.x+Math.cos(player.a)*1.8,player.z+Math.sin(player.a)*1.8);wetUniforms.headDir.value.set(Math.cos(player.a),Math.sin(player.a));
  // Rain dims the sun so shadows go soft and grey.
- sun.intensity*=1-.75*rainState.amount;daylight.intensity*=1-.15*rainState.amount;
+ sun.intensity*=1-.5*rainState.amount;daylight.intensity*=1-.12*rainState.amount;
  wetUniforms.wetSky.value.copy(skyUniforms.horizonCol.value).lerp(skyUniforms.zenithCol.value,.35).multiplyScalar(1.1);
  // Warmer, thicker distance haze for that soft golden look.
- if(gfxHigh){scene.fog.density*=1.2;scene.fog.color.lerp(skyUniforms.sunCol.value,.12*skyUniforms.sunVis.value)}};
+ if(gfxHigh){scene.fog.density*=1.1-.25*rainState.amount;scene.fog.color.lerp(skyUniforms.sunCol.value,.12*skyUniforms.sunVis.value)}};
+// Walls, roofs and other surfaces darken when wet.
+const wetWalls=[];for(const kind of ['brick','buffBrick','roof','plain'])for(const m of [materials[kind]]){if(!m)continue;const before=m.onBeforeCompile,wet={value:0};m.userData.wet=wet;wetWalls.push(m);
+ const isRoof=kind==='roof',isBrick=kind.includes('rick');
+ m.onBeforeCompile=(sh,r)=>{if(before)before(sh,r);sh.uniforms.wallWet=wet;
+  sh.vertexShader='varying vec3 wWorld;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nwWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader='uniform float wallWet;varying vec3 wWorld;\nfloat qh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float qn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(qh(i),qh(i+vec3(1,0,0)),f.x),mix(qh(i+vec3(0,1,0)),qh(i+vec3(1,1,0)),f.x),f.y),mix(mix(qh(i+vec3(0,0,1)),qh(i+vec3(1,0,1)),f.x),mix(qh(i+vec3(0,1,1)),qh(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+
+   sh.fragmentShader.replace('#include <opaque_fragment>',`{float n=qn(wWorld*.35)*.6+qn(wWorld*1.3)*.4;
+    ${isRoof?'float moss=smoothstep(.55,.8,qn(wWorld*.6+3.))*.55;outgoingLight=mix(outgoingLight,outgoingLight*vec3(.78,.92,.62),moss);outgoingLight*=.88+.2*n;':''}
+    ${isBrick?'outgoingLight*=.9+.18*n;outgoingLight=mix(outgoingLight,outgoingLight*vec3(.86,.84,.8),smoothstep(.6,.85,qn(wWorld*vec3(.8,.15,.8)))*.5);':''}
+    outgoingLight*=1.-wallWet*.17;}
+   #include <opaque_fragment>`)};
+ m.customProgramCacheKey=()=>'wetwall-'+kind;m.needsUpdate=true}
+// Spray kicked up behind the player's car on a wet road.
+const sprayTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(230,235,240,.55)');gr.addColorStop(1,'rgba(230,235,240,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+const sprays=[...Array(10)].map(()=>{const s=new T.Sprite(new T.SpriteMaterial({map:sprayTex,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);return {s,age:1+Math.random()}});
+function updateSpray(){const speed=Math.abs(player.v),strength=walking?0:rainState.wet*clamp((speed-5)/14,0,1),dt=.016;
+ for(const p of sprays){p.age+=dt*(1.6+Math.random()*.4);if(p.age>1&&strength>.05){p.age=Math.random()*.2;const side=Math.random()<.5?-1:1,s=carModel.userData.s,back=-s.length*.5-.2;
+   p.x=player.x+Math.cos(player.a)*back-Math.sin(player.a)*side*s.width*.36;p.z=player.z+Math.sin(player.a)*back+Math.cos(player.a)*side*s.width*.36;p.str=strength}
+  const vis=p.age<1&&p.str>.05;p.s.visible=vis;if(!vis)continue;const k=p.age;p.s.position.set(p.x-Math.cos(player.a)*k*2.2,elevation(p.x,p.z)+player.y+.25+k*.6,p.z-Math.sin(player.a)*k*2.2);p.s.scale.setScalar(.8+k*2.4);p.s.material.opacity=(1-k)*.55*p.str}}
 // Menu switch.
 {const row=document.createElement('div');row.className='row';row.innerHTML='<button id="gfxHigh">High</button><button id="gfxLow">Low</button>';
  const h=document.createElement('h3');h.textContent='Graphics';const panel=$('menuPanel');panel.append(h,row);
  const wh=document.createElement('h3');wh.textContent='Weather';const wrow=document.createElement('div');wrow.className='row';wrow.innerHTML='<button data-w="auto">Changing</button><button data-w="rain">Rain</button><button data-w="dry">Dry</button>';panel.append(wh,wrow);
  const paintW=()=>wrow.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===weatherMode));paintW();
- wrow.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{weatherMode=b.dataset.w;try{localStorage.setItem('coxGreenWeather',weatherMode)}catch(e){}paintW()});
+ wrow.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{weatherMode=b.dataset.w;window.coxWeather=weatherMode;try{localStorage.setItem('coxGreenWeather',weatherMode)}catch(e){}paintW()});
  const paint=()=>{$('gfxHigh').classList.toggle('on',gfxHigh);$('gfxLow').classList.toggle('on',!gfxHigh)};paint();
  const set=v=>{gfxHigh=v;try{localStorage.setItem('coxGreenGfx',v?'high':'low')}catch(e){}if(cssGrade)cssGrade.style.display=v?'none':'';paint()};
  $('gfxHigh').onclick=()=>set(true);$('gfxLow').onclick=()=>set(false)}
