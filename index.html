@@ -1041,7 +1041,12 @@ for(let p of D.posts){
    if(D.foundation.lamps.every(l=>Math.hypot(l[0]-x,l[1]-z)>16))D.foundation.lamps.push([x,z,a]);
    continue
   }
-  const fixture=streetlightFixture(p);streetlights.push(fixture);
+  const fixture=streetlightFixture(p);
+  // Drop any lamp whose column or arm would pass through a bridge deck overhead.
+  {const g=elevation(x,z);let clash=false;for(let t=0;t<=1.001&&!clash;t+=.2){const X=x+fixture.dx*fixture.reach*t,Z=z+fixture.dz*fixture.reach*t;
+   clash=deckGrid.get(X,Z).some(sec=>{const at=topAt(sec,X,Z);return at!==null&&at>g+1.2&&at<g+fixture.h+1.5})}
+   if(clash)continue}
+  streetlights.push(fixture);
   defer(x,z,()=>drawStreetlight(fixture))
  }else{defer(x,z,()=>post(p))}
  addSolid([boxPoly(x,z,a,['plate','limit','direction'].includes(kind)?signSize(kind,p[4])[0]:.35,.3)])
