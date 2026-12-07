@@ -236,17 +236,26 @@ function post([k,x,z,a,label]){
  }
 }
 function streetlightFixture([kind,x,z,a,_,tx,tz]){
- const tall=kind==='lampTall',h=tall?7.9:5.15,reach=tall?1.5:.62,dx=Math.cos(a),dz=Math.sin(a);
+ const tall=kind==='lampTall',long=tall&&(Math.abs(Math.sin(x*12.9898+z*78.233))*43758.5453%1)<.5,h=tall?(long?8.6:7.9):5.15,reach=tall?(long?3.0:1.5):.62,dx=Math.cos(a),dz=Math.sin(a);
  const baseY=elevation(x,z);
- return {x,z,a,baseY,h,reach,dx,dz,targetX:tx??x+dx*(reach+2.7),targetZ:tz??z+dz*(reach+2.7),lensX:x+dx*(reach+.04),lensZ:z+dz*(reach+.04),lensY:baseY+h-.18}
+ return {x,z,a,baseY,h,reach,long,dx,dz,targetX:tx??x+dx*(reach+2.7),targetZ:tz??z+dz*(reach+2.7),lensX:x+dx*(reach+.04),lensZ:z+dz*(reach+.04),lensY:baseY+h-.18}
 }
 function drawStreetlight(fixture){
- const {x,z,a,h,reach,dx,dz}=fixture;
+ const {x,z,a,h,reach,dx,dz,long}=fixture;
  const previousBase=baseLevel;baseLevel=fixture.baseY;
  try{
- function section(y,r,Y,R,off=0,end=0){for(let j=0;j<8;j++){let point=(i,v,rad,p)=>[x+dx*p+Math.cos(i*TAU/8)*rad,v,z+dz*p+Math.sin(i*TAU/8)*rad];quad(point(j,y,r,off),point(j+1,y,r,off),point(j+1,Y,R,end),point(j,Y,R,end),0xa2afa9)}}
- section(-.12,.115,h*.37,.09);section(h*.37,.09,h-.32,.052);section(h-.32,.054,h-.12,.048,0,reach*.33);section(h-.12,.05,h-.06,.042,reach*.33,reach);
- let px=x+dx*reach,pz=z+dz*reach;beam(px,pz,.59,.255,.08,h-.14,0x576368,a);beam(px+dx*.04,pz+dz*.04,.47,.215,.041,h-.179,0xf8edc7,a);let underside=[[-.19,-.102],[.26,-.102],[.26,.102],[-.19,.102]].map(([u,v])=>[px+u*dx-v*dz,h-.180,pz+u*dz+v*dx]);quad(...underside,0xf8edc7)
+ const tall=h>6,col=tall?0x252c33:0xa9b0b1,n=16;
+ function section(y,r,Y,R,off=0,end=0,c=col){for(let j=0;j<n;j++){let point=(i,v,rad,p)=>[x+dx*p+Math.cos(i*TAU/n)*rad,v,z+dz*p+Math.sin(i*TAU/n)*rad];quad(point(j,y,r,off),point(j+1,y,r,off),point(j+1,Y,R,end),point(j,Y,R,end),c)}}
+ // Base section (thicker on main-road columns), tapered shaft, then a smooth swept arm.
+ if(tall){section(-.12,.1,1.25,.095);section(1.25,.095,1.3,.072);section(1.3,.07,h-.45,.05)}else{section(-.12,.075,h-.45,.055)}
+ // Long variant: a straight arm reaching far over the road, rising only slightly from the column.
+ const arm=long?[[h-.4,0],[h-.22,.12],[h-.16,.35],[h-.12,reach]]:[[h-.45,0],[h-.3,reach*.12],[h-.2,reach*.35],[h-.14,reach*.65],[h-.12,reach]];
+ for(let k=1;k<arm.length;k++)section(arm[k-1][0],tall?.045:.05,arm[k][0],tall?.04:.045,arm[k-1][1],arm[k][1]);
+ // Slim LED lantern, slightly tilted down at the front.
+ let px=x+dx*reach,pz=z+dz*reach;beam(px,pz,.52,.21,.055,h-.15,tall?0x2d3338:0x4c5458,a);
+ let underside=[[-.2,-.085],[.22,-.085],[.22,.085],[-.2,.085]].map(([u,v])=>[px+u*dx-v*dz,h-.152,pz+u*dz+v*dx]);quad(...underside,0xf8edc7);
+ // Residential columns carry a small council ID / sign plate facing the road.
+ {const o=tall?.1:.07,sx=x+dx*o,sz=z+dz*o;beam(sx,sz,.03,tall?.26:.2,tall?.36:.28,tall?2.1:2.3,tall?0xdfe1df:0xf2f2ee,a);beam(sx+dx*.017,sz+dz*.017,.005,.13,.05,tall?2.36:2.48,0x2a2f33,a)}
  }finally{baseLevel=previousBase}
 
 }
