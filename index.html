@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-232253"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-233841"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f7f4e8;background:#a4c5cf;font:500 14px "DM Sans",Arial,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}#world{display:block;width:100vw;height:100dvh}.hud{position:fixed;inset:0;pointer-events:none}.hud button,.hud a{pointer-events:auto}.plaque,.journey,.nav,.dash,.actions button,.controls button{box-shadow:0 3px 15px #102b3445}.plaque{position:absolute;top:19px;left:20px;background:#123c38f5;border:1px solid #e9ebda88;border-radius:6px;padding:11px 17px 12px;min-width:205px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bfd6c8}.plaque h1{font:700 clamp(23px,3vw,34px)/1.06 Georgia,serif;margin:4px 0 0;letter-spacing:-1.3px}.actions{position:absolute;right:20px;top:20px;display:flex;gap:6px}button,.pill{border:1px solid #e4e8dba8;background:#163e39ed;color:#fff9e8;border-radius:6px;padding:9px 13px;font-weight:700}button:hover,button:focus-visible{background:#315b50;outline:2px solid #f5c477}.active{color:#162e2b;background:#e8bb6b}.journey{position:absolute;right:20px;top:68px;text-align:right;max-width:min(350px,45vw);background:#143934e8;border-right:3px solid #f9bd69;padding:9px 12px;font-size:13px;line-height:1.35}.nav{border:2px solid #eee7cc;border-radius:10px;background:#e9e4d2;position:absolute;left:20px;bottom:38px;padding:0;overflow:hidden}#mini{width:222px;height:141px;display:block}.nav span{display:block;background:#153c35;color:#fffbef;text-align:left;font-size:11px;padding:5px 9px;letter-spacing:1px}.dash{position:absolute;right:20px;bottom:38px;display:flex;gap:13px;align-items:center;background:#153a33ee;border-radius:9px;padding:10px 15px;border:1px solid #eae8d784}.dash b{font:700 40px/.92 "Barlow Condensed",Arial,sans-serif;font-variant-numeric:tabular-nums}.dash small{display:block;color:#dbe1d1;font-size:10px;letter-spacing:1px}.dash button{padding:9px 10px}.credit{position:absolute;bottom:8px;left:20px;font-size:10px;background:#123531d9;border-radius:3px;padding:3px 6px;color:#f1eedf}.credit a{color:inherit}.hints{position:absolute;bottom:9px;right:20px;background:#123531d9;border-radius:3px;padding:3px 7px;color:white;font-size:11px}.controls{position:absolute;bottom:31px;left:10px;right:10px;display:none;justify-content:space-between}.controls div{display:flex;gap:6px}.controls button{touch-action:none;user-select:none;width:49px;height:47px;font-size:19px}.controls button.on{background:#bd7b35}
 dialog{max-height:88dvh;width:min(480px,92vw);border:1px solid #a6b7a1;border-radius:12px;color:#153a32;background:#f8f4e7;padding:22px;box-shadow:0 12px 60px #0a272777}dialog::backdrop{background:#102e2b70}dialog h2{margin:0 0 10px;font:700 28px Georgia,serif}dialog p{line-height:1.6}dialog .dismiss{float:right;padding:5px 10px}dialog a{color:#24594b}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin:6px 0}#atlas{width:min(940px,96vw)}#bigmap{width:100%;height:min(52vh,470px);display:block;background:#e9e4d2;border-radius:6px;touch-action:none;cursor:grab}#atlas header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#atlas h2{margin:0}#atlas select{color:#254438;background:white;border:1px solid #b1b8a8;border-radius:5px;max-width:57%;padding:6px}#atlas footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#153c37;color:#fff4ce;z-index:3}.load h2{font:700 36px Georgia;margin:9px}.load small{color:#d3e1d4}.load[hidden]{display:none}
 @media(pointer:coarse),(max-width:700px){.controls{display:flex}.nav{left:10px;bottom:88px}#mini{width:148px;height:100px}.dash{right:10px;bottom:88px;gap:6px;padding:7px}.dash b{font-size:27px}.dash button{font-size:11px;padding:7px}.plaque{left:10px;top:10px;min-width:0;max-width:50vw;padding:7px 10px}.plaque h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}.actions{top:10px;right:8px;gap:3px}.actions button{font-size:11px;padding:7px}.journey{top:65px;right:8px;font-size:11px}.credit{left:10px}.hints{display:none}}@media(max-height:450px){#mini{width:123px;height:70px}.nav,.dash{bottom:82px}.journey{top:48px}.credit{bottom:4px}}
@@ -1356,7 +1356,7 @@ function calmLift(x,z){let best=0;for(const k of calming){if(!k.H)continue;const
  // Central island.
  const ri=R-hw-.15,isl=[];for(let i=0;i<40;i++){const t=i/40*TAU;isl.push([cx+Math.cos(t)*ri,cz+Math.sin(t)*ri])}
  defer(cx,cz,()=>{for(let i=0;i<40;i++){const a=isl[i],b=isl[(i+1)%40];quad([a[0],0,a[1]],[b[0],0,b[1]],[b[0],.17,b[1]],[a[0],.17,a[1]],0xc9c6bb)}ground([isl],.17,0x587a3e,'grass');
-  for(let i=0;i<7;i++){const t=i/7*TAU+.4,r=i%2?ri*.45:ri*.7;tree(cx+Math.cos(t)*r,cz+Math.sin(t)*r,2.2+(i%3)*.6)}});
+  });
  addSolid([isl]);
  // Dashed lane line round the circulating carriageway.
  {const n=Math.floor(TAU*R/4.2);for(let i=0;i<n;i++){const t0=i/n*TAU,t1=t0+2.1/R,p=[cx+Math.cos(t0)*R,cz+Math.sin(t0)*R],q=[cx+Math.cos(t1)*R,cz+Math.sin(t1)*R];defer(p[0],p[1],()=>stripe(p,q,.1,y0,0xe4e0cd))}}
@@ -1365,17 +1365,10 @@ function calmLift(x,z){let best=0;for(const k of calming){if(!k.H)continue;const
  // Give-way: two rows of short dashes across each entry, just outside the circulating lanes.
  for(const id of ['1788063','3322195','49023177','516259817']){const r=byId(id);if(!r)continue;const path=ringEnd(r),w=r.w;
   for(const off of [.6,1.05]){const g=walk(path,off),nx=-Math.sin(g.a),nz=Math.cos(g.a);defer(g.x,g.z,()=>{for(let d=-w/2+.35;d<w/2-.2;d+=1)beam(g.x+nx*d,g.z+nz*d,.22,.6,.012,y0,0xeae8df,g.a)})}}
- // Splitter islands between entry and exit carriageways.
- for(const [entry,exit,raised] of [['1788063','49023179',true],['516259817','49023175',true],['49023177','3322150',false]]){
-  const A=byId(entry),B=byId(exit);if(!A||!B)continue;const pa=ringEnd(A),pb=ringEnd(B),left=[],right=[];
-  for(let d=1.5;d<=(raised?14:22);d+=1.5){const a=walk(pa,d),b=walk(pb,d),dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,gap=L-A.w/2-B.w/2;if(gap<.5)break;
-   left.push([a.x+ux*(A.w/2+.15),a.z+uz*(A.w/2+.15)]);right.push([b.x-ux*(B.w/2+.15),b.z-uz*(B.w/2+.15)])}
-  if(left.length<2)continue;const poly=[...left,...right.reverse()],nose=[(left[0][0]+poly[poly.length-1][0])/2,(left[0][1]+poly[poly.length-1][1])/2],tip=[(left[left.length-1][0]+right[0][0])/2,(left[left.length-1][1]+right[0][1])/2];
-  if(raised){defer(nose[0],nose[1],()=>{for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];quad([a[0],0,a[1]],[b[0],0,b[1]],[b[0],.15,b[1]],[a[0],.15,a[1]],0xc9c6bb)}ground([poly],.15,0x8f8c84);
-    beam(nose[0],nose[1],.32,.32,1.0,.15,0xf2f2ee);beam(nose[0],nose[1],.36,.36,.14,1.15,0x2f5fae)});addSolid([poly])}
-  else defer(nose[0],nose[1],()=>{for(const edge of [left,right])for(let i=1;i<edge.length;i++)stripe(edge[i-1],edge[i],.12,y0,0xe4e0cd);
-   for(let i=0;i<left.length&&i<right.length;i++)stripe(left[i],right[right.length-1-i],.28,y0+.002,0xe4e0cd)});
- }
+ // Fill the mouths where each arm meets the ring so there are no grass gaps.
+ for(const id of ['1788063','49023179','3322195','42949688','49023177','3322150','516259817','49023175']){const r=byId(id);if(!r)continue;const path=ringEnd(r),w=r.w+.6;
+  const pts=[];for(let d=0;d<=14;d+=1)pts.push(walk(path,d));defer(pts[0].x,pts[0].z,()=>{for(let i=1;i<pts.length;i++)orientStrip([pts[i-1].x,pts[i-1].z],[pts[i].x,pts[i].z],w,.072,.072,0x696b6c)})}
+ {const ro=R+hw+.4,n=48;defer(cx,cz,()=>{for(let i=0;i<n;i++){const t0=i/n*TAU,t1=(i+1)/n*TAU,P0=t=>[cx+Math.cos(t)*ri,.071,cz+Math.sin(t)*ri],P1=t=>[cx+Math.cos(t)*ro,.071,cz+Math.sin(t)*ro];quad(P0(t0),P1(t0),P1(t1),P0(t1),0x696b6c,'asphalt')}})}
 }}
 const miniNodes=new Map(D.symbols.filter(q=>q[0]==='mini_roundabout').map(([,x,z])=>[[x,z].map(v=>v.toFixed(2)).join(','),[x,z]]));
 const roundSignTex={};
@@ -3497,7 +3490,7 @@ for(const kind of ['surface','asphalt']){const m=materials[kind],before=m.onBefo
     outgoingLight*=.97+.06*wNoise(lampWorld.xz*.05);
     float rip=0.;if(rainNow>.02&&pud>.2){for(int k=0;k<2;k++){vec2 g=lampWorld.xz*(1.6+float(k)*.9)+float(k)*7.3;vec2 id=floor(g),f=fract(g)-.5;float t=fract(wetTime*(.9+wHash(id)*.6)+wHash(id+3.1));vec2 o=vec2(wHash(id+1.7),wHash(id+5.3))-.5;float dd=length(f-o*.5);
      rip+=smoothstep(.05,0.,abs(dd-t*.45))*(1.-t);}}
-    outgoingLight*=1.-w*.32;outgoingLight+=wetSky*fres*w*(.5+pud*1.3)+wetSky*rip*pud*rainNow*.55;
+    outgoingLight*=1.-w*.32;outgoingLight+=wetSky*fres*w*(.15+pud*.45)+wetSky*rip*pud*rainNow*.55;
     vec2 hd=lampWorld.xz-headPos;float al=dot(hd,headDir),sd=abs(hd.x*headDir.y-hd.y*headDir.x);
     if(headOn>0.&&al>1.5&&al<38.){float beam=exp(-sd*sd/pow(.9+al*.09,2.))*smoothstep(38.,6.,al);outgoingLight+=vec3(1.,.9,.72)*beam*w*(.8+pud)*headOn*(.35+fres);}}
    #include <opaque_fragment>`)};
@@ -3571,7 +3564,7 @@ const rainMat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,
 const rain=new T.LineSegments(rainGeo,rainMat);rain.frustumCulled=false;rain.visible=false;scene.add(rain);
 const wetFromSky=updateSky;updateSky=function(dt){wetFromSky(dt);const cov=skyUniforms.coverage.value,raining=weatherMode==='rain'||(weatherMode==='auto'&&cov>.66);
   rainState.amount+=clamp((raining?(weatherMode==='rain'?1:clamp((cov-.66)/.12,.4,1)):0)-rainState.amount,-dt/8,dt/8);
- rainState.wet=clamp(rainState.wet+(rainState.amount>.15?dt/35*rainState.amount:-dt/150),0,1);
+ rainState.wet=clamp(rainState.wet+(rainState.amount>.15?dt/35*rainState.amount:-dt/60),0,1);
  rain.visible=rainState.amount>.02;rain.position.set(camera.position.x,elevation(camera.position.x,camera.position.z),camera.position.z);rainMat.uniforms.amount.value=rainState.amount;rainMat.uniforms.time.value=(performance.now()/1000)%1000;
  wetUniforms.wetness.value=rainState.wet;if(lampBeam)lampBeam.set(Math.min(1,skyUniforms.night.value*1.3)*(1+rainState.amount*.6));windUniform.value=(performance.now()/1000)*(1+rainState.amount*.8);paintUniforms.carWet.value=Math.max(rainState.wet*.6,rainState.amount);placeTufts();wetUniforms.rainNow.value=rainState.amount;wetUniforms.wetTime.value=(performance.now()/1000)%1000;
  for(const m of wetWalls)m.userData.wet.value=rainState.wet;
