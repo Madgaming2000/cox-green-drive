@@ -3344,11 +3344,14 @@ function turnAngle(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
 function chooseNext(v,avoid=null){
  const l=v.lane,open=l.trafficLinks.filter(n=>n!==avoid&&roadIncidents.get(n)!=='closed');
  const onward=open.filter(n=>n.trafficLinks.length);let links=onward.length?onward:open,uturn=false;
+ if(!links.length)links=l.links.filter(n=>n!==avoid&&roadIncidents.get(n)!=='closed'&&n.r!==l.r||n.r===l.r&&n.start===l.end&&n.end!==l.start);
  if(!links.length){
   // Dead end: turn round and head back the way we came.
-  const back=laneStarts.get(l.end)?.find(n=>n.r===l.r&&n.end===l.start)||allLanes.find(n=>n.r===l.r&&n!==l&&n.trafficLinks.length&&Math.hypot(n.path.p[0][0]-l.path.p[l.path.p.length-1][0],n.path.p[0][1]-l.path.p[l.path.p.length-1][1])<9);
+  const back=laneStarts.get(l.end)?.find(n=>n.r===l.r&&n.end===l.start)||allLanes.find(n=>n.r===l.r&&n!==l&&n.trafficLinks.length&&Math.hypot(n.path.p[0][0]-l.path.p[l.path.p.length-1][0],n.path.p[0][1]-l.path.p[l.path.p.length-1][1])<16);
   if(!back){v.next=null;return}links=[back];uturn=true}
- const n=links[Math.floor(rng()*links.length)],p=along(l.path,l.path.length),q=along(n.path,0);
+ const n=links[Math.floor(rng()*links.length)],endA=along(l.path,l.path.length).a,startA=along(n.path,0).a,bendAmt=Math.abs(turnAngle(endA,startA));
+ const sharp=uturn?0:clamp((bendAmt-.25)/1.1,0,1),cutIn=Math.min(l.path.length*.4,3*sharp),cutOut=Math.min(n.path.length*.45,(n.r.r==='roundabout'||l.r.r==='roundabout'?5.5:4.5)*sharp);
+ const p=along(l.path,l.path.length-cutIn),q=along(n.path,cutOut);
  const length=Math.hypot(q.x-p.x,q.z-p.z),handle=uturn?Math.max(5.5,length*.9):length*.46,curve=[];
  const steps=Math.max(8,Math.ceil(length/.45));
  for(let i=0;i<=steps;i++){
@@ -3357,18 +3360,19 @@ function chooseNext(v,avoid=null){
    u*u*(1+2*t)*p.z+t*t*(3-2*t)*q.z+3*u*t*handle*(u*Math.sin(p.a)-t*Math.sin(q.a))])
  }
  // The painted discs are flush with the road. Use the lane-to-lane curve across them.
- v.next={from:l,lane:n,path:lineMetric(curve),turn:uturn?Math.PI*Math.sign(turnAngle(p.a,q.a)||1):turnAngle(p.a,q.a),node:l.end,uturn};
+ v.next={from:l,lane:n,path:lineMetric(curve),turn:uturn?Math.PI*Math.sign(turnAngle(p.a,q.a)||1):turnAngle(p.a,q.a),node:l.end,uturn,cutIn,cutOut};
  const spec=v.model.userData.s;
  // Reserve the turn plus enough of the receiving lane for the rear axle to clear.
  const intoExit=Math.min(n.path.length,spec.length+1),total=v.next.path.length+intoExit;
  const count=Math.max(2,Math.ceil(total/.55));
  v.next.sweep=Array.from({length:count+1},(_,i)=>{
-  const d=total*i/count,point=d>v.next.path.length?along(n.path,d-v.next.path.length):along(v.next.path,d);
+  const d=total*i/count,point=d>v.next.path.length?along(n.path,Math.min(n.path.length,d-v.next.path.length+cutOut)):along(v.next.path,d);
   return boxPoly(point.x,point.z,point.a,spec.length+.5,spec.span+.25)
  });
 }
 function trafficPoint(v,s){
- if(s<=v.path.length||!v.next){
+ const turnStart=v.path.length-(v.next?.cutIn||0);
+ if(s<=turnStart||!v.next){
   const p=along(v.path,s);
   if(v.change){
    const t=clamp((s-v.change.start)/v.change.length,0,1),mix=t*t*(3-2*t);
@@ -3378,8 +3382,8 @@ function trafficPoint(v,s){
    p.x+=dx*mix;p.z+=dz*mix
   }return p
  }
- s-=v.path.length;
- return s<=v.next.path.length?along(v.next.path,s):along(v.next.lane.path,s-v.next.path.length)
+ s-=turnStart;
+ return s<=v.next.path.length?along(v.next.path,s):along(v.next.lane.path,Math.min(v.next.lane.path.length,s-v.next.path.length+(v.next.cutOut||0)))
 }
 function trafficHeight(l,p,last){
  if(mainlineIDs.has(l.r.id)||D.thicket.lower[l.r.id])return motorway.level;
@@ -3472,7 +3476,7 @@ function exitClear(v){
  if(!nearby.length)return true;
  // A moving leader on this same through lane is handled by car following.
  // A stopped vehicle still occupies the exit and blocks admission.
- const bodies=nearby.filter(o=>!(mainRoadThrough(n)&&o.speed>1&&
+ const bodies=nearby.filter(o=>!(o.next&&o.next.node===n.node&&o!==player&&o.speed<.3&&!grants.has(o)&&o.path.length-o.s>(o.model?.userData.s.length||4)*.5+.8)).filter(o=>!(mainRoadThrough(n)&&o.speed>1&&
   ((o.lane===v.lane&&o.s>v.s&&o.next&&sameThroughMovement(n,o.next))||o.lane===n.lane))).map(o=>{
   const size=o.model?.userData.s||carModel.userData.s;
   return boxPoly(o.x,o.z,o.a,walking&&o===player?.6:size.length,walking&&o===player?.6:size.span)
@@ -3492,15 +3496,15 @@ function approachPriority(v){
 }
 function allocateGaps(){
  for(const [v,g] of grants){
-  const onTurn=v.next===g,leaving=v.lane===g.lane&&v.s<v.model.userData.s.length*.5+1;
+  const onTurn=v.next===g,leaving=v.lane===g.lane&&v.s<(v.entryS||0)+v.model.userData.s.length*.5+1;
   if(!onTurn&&leaving)clearingTurns.set(v,g);
   if(!traffic.includes(v)||!onTurn||(onTurn&&v.s<v.path.length-1&&v.speed<.2&&clock-v.grantTime>3))grants.delete(v)
  }
- for(const [v,g] of clearingTurns)if(!traffic.includes(v)||v.lane!==g.lane||v.s>=v.model.userData.s.length*.5+1)clearingTurns.delete(v);
+ for(const [v,g] of clearingTurns)if(!traffic.includes(v)||v.lane!==g.lane||v.s>=(v.entryS||0)+v.model.userData.s.length*.5+1)clearingTurns.delete(v);
  const ready=[];
  for(const v of traffic){
   const rem=v.path.length-v.s;
-  if(!v.next||!junctionNodes.has(v.lane.end)||rem>Math.max(10,v.speed*2.2)||grants.has(v))continue;
+  if(!v.next||!junctionNodes.has(v.lane.end)||v.lane.r.r==='roundabout'||rem>Math.max(10,v.speed*2.2)||grants.has(v))continue;
   if(v.arrivedAt===undefined)v.arrivedAt=clock;
   if(traffic.some(o=>o!==v&&o.lane===v.lane&&o.s>v.s&&o.s<=o.path.length&&!(grants.has(o)&&o.next&&sameThroughMovement(v.next,o.next))))continue;
   if(exitClear(v)&&!crossingBlocked(v,trafficPoint(v,v.path.length)))ready.push(v)
@@ -3565,7 +3569,7 @@ function planTraffic(v){
   const p=trafficPoint(v,v.s+d);
   if(crossingBlocked(v,p)){target=Math.min(target,Math.sqrt(6*Math.max(0,d-3)));break}
   const other=ahead.find(o=>(o.lane!==v.lane||o.s>v.s)&&Math.hypot(o.x-p.x,o.z-p.z)<(o===player&&walking?2.8:4.4)&&
-   ((o.lane&&o.lane!==v.lane&&o.lane!==v.next?.lane)?false:
+   ((o.lane&&o.lane!==v.lane&&o.lane!==v.next?.lane&&!(o.next&&o.s>o.path.length-(o.next.cutIn||0)-.01&&(o.next.lane===v.lane||o.next.lane===v.next?.lane)))?false:
    Math.cos(p.a-o.a)>.6&&Math.abs((o.x-p.x)*Math.sin(p.a)-(o.z-p.z)*Math.cos(p.a))<1.95));
   if(other){
    const lead=Math.cos(p.a-other.a)>.85?Math.max(0,other.speed??other.v??0):0;
@@ -3575,7 +3579,7 @@ function planTraffic(v){
    target=Math.min(target,Math.max(0,lead+(gap-v.speed*v.trip.headway)*.76));break
   }
  }
- if(v.next&&junctionNodes.has(v.lane.end)&&remaining>0&&grants.get(v)!==v.next&&!ghost)
+ if(v.next&&junctionNodes.has(v.lane.end)&&v.lane.r.r!=='roundabout'&&remaining>0&&grants.get(v)!==v.next&&!ghost)
   target=Math.min(target,Math.sqrt(6*Math.max(0,remaining-v.model.userData.s.length*.5-1.7)));
  if(roadIncidents.has(v.lane))target=Math.min(target,roadIncidents.get(v.lane)==='closed'?0:3.5);
  if(v.lane.bayS!==undefined&&v.s<=v.lane.bayS){
@@ -3587,8 +3591,12 @@ function planTraffic(v){
  // Lean on the horn if the player is in the way.
  if(v.target<Math.min(target,2)-.4&&v.speed<1.5&&!walking){v.playerBlock=(v.playerBlock||0)+.16;if(v.playerBlock>(v.trip.style==='pushy'?1:v.trip.style==='calm'?3.2:1.9))horn(v,v.playerBlock>6)}else v.playerBlock=0;
  // Stopped in the road? After a while they pull out and go round you.
- if(((v.playerBlock||0)>(v.trip.style==='pushy'?2.5:4.5)||(v.stuckFor||0)>5)&&Math.hypot(player.x-v.x,player.z-v.z)<14&&Math.abs(player.v)<.6&&!v.passing&&!walking){const ahead=(player.x-v.x)*Math.cos(v.a)+(player.z-v.z)*Math.sin(v.a);if(ahead>0&&ahead<20)v.passing={until:v.s+ahead+12}}
- if(v.passing){if(v.s>v.passing.until||v.lane!==v.passingLane&&v.passingLane){v.passing=null;v.passingLane=null}else{v.passingLane=v.lane;if((v.off||0)>1.6)v.target=Math.max(v.target,3.5);else v.target=Math.max(v.target,.8)}}
+ if((v.playerBlock||0)>(v.trip.style==='pushy'?2.5:4.5)&&Math.abs(player.v)<.6&&!v.passing&&!walking&&!v.change){
+  const c=Math.cos(v.a),sn=Math.sin(v.a),ahead=(player.x-v.x)*c+(player.z-v.z)*sn,side=Math.abs((player.z-v.z)*c-(player.x-v.x)*sn);
+  const roomBeforeJunction=v.path.length-v.s>ahead+14||!v.next||!junctionNodes.has(v.lane.end);
+  const oncoming=traffic.some(o=>o!==v&&Math.cos(o.a-v.a)<-.3&&(()=>{const f=(o.x-v.x)*c+(o.z-v.z)*sn,l=(o.z-v.z)*c-(o.x-v.x)*sn;return f>-4&&f<ahead+45&&l>-.5&&l<5.5})());
+  if(ahead>2&&ahead<16&&side<1.6&&roomBeforeJunction&&!oncoming)v.passing={until:v.s+ahead+10,since:clock}}
+ if(v.passing){if(v.s>v.passing.until||v.lane!==v.passingLane&&v.passingLane||clock-v.passing.since>14){v.passing=null;v.passingLane=null}else{v.passingLane=v.lane;if((v.off||0)>1.6)v.target=Math.max(v.target,3.5);else v.target=Math.max(v.target,.8)}}
 }
 function updateTraffic(dt){
  spawnTimer-=dt;if(spawnTimer<=0){populateTraffic();spawnTimer=.3}
@@ -3599,7 +3607,8 @@ function updateTraffic(dt){
   if(v.speed<.2&&!atRed&&!(v.lane.bayS!==undefined&&v.s<=v.lane.bayS+.5))v.stuckFor=(v.stuckFor||0)+dt;else v.stuckFor=0;
   if(v.stuckFor>5&&!inView(v.x,elevation(v.x,v.z)+v.y+1,v.z,400)){grants.delete(v);recycleTraffic(i);continue}
   if(v.stuckFor>9&&!v.rerouted){v.rerouted=true;grants.delete(v);if(v.next&&v.s<v.path.length-2)chooseNext(v,v.next.lane)}
-  if(v.stuckFor>14&&clock>=(v.ghostUntil||0)){v.ghostUntil=clock+5;v.stuckFor=8}
+  if(v.stuckFor>(v.next&&junctionNodes.has(v.lane.end)&&v.path.length-v.s<14?9:14)&&clock>=(v.ghostUntil||0)){v.ghostUntil=clock+5;v.stuckFor=4}
+  if(!v.next&&v.stuckFor>8&&Math.hypot(v.x-player.x,v.z-player.z)>50){recycleTraffic(i);continue}
   if(v.speed>2)v.rerouted=false;
   if(think)planTraffic(v);
   // Drivers take a moment to react when the car in front pulls away.
@@ -3620,19 +3629,21 @@ function updateTraffic(dt){
    if(!v.leaveBay)v.leaveBay=clock+8+v.id%7
   }
 
-  if(v.next&&junctionNodes.has(v.lane.end)&&grants.get(v)!==v.next&&v.s<=v.path.length&&clock>=(v.ghostUntil||0)){
+  if(v.next&&junctionNodes.has(v.lane.end)&&v.lane.r.r!=='roundabout'&&grants.get(v)!==v.next&&v.s<=v.path.length&&clock>=(v.ghostUntil||0)){
    const hold=Math.max(v.s,v.path.length-v.model.userData.s.length*.5-1.7);
    if(next>hold){next=hold;v.speed=0;v.accel=0}
   }
   const p=trafficPoint(v,next);
   // Sideways offset used to steer round a stopped player (UK: pass on the right).
-  v.off=(v.off||0)+clamp((v.passing?2.5:0)-(v.off||0),-1.1*dt,1.1*dt);if(v.off>.01){p.x+=-Math.sin(p.a)*v.off;p.z+=Math.cos(p.a)*v.off}
+  const lastOff=v.off||0;v.off=lastOff+clamp((v.passing?2.5:0)-lastOff,-.9*dt,.9*dt);
+  if(v.off>.01){p.x+=-Math.sin(p.a)*v.off;p.z+=Math.cos(p.a)*v.off}
+  const sideStep=v.off-lastOff;
   const ground=trafficHeight(v.lane,p,v.y),y=ground-elevation(p.x,p.z);
   // Both axles follow the same curve as the body centre, including across lane joins.
   const wheelbase=v.model.userData.s.wheelbase,half=wheelbase*.5;
-  const rear=next<half&&v.previousTurn?along(v.previousTurn,v.previousTurn.length+next-half):trafficPoint(v,Math.max(0,next-half));
+  const rear=next-half<(v.entryS||0)&&v.previousTurn?along(v.previousTurn,Math.max(0,v.previousTurn.length+next-(v.entryS||0)-half)):trafficPoint(v,Math.max(0,next-half));
   const front=trafficPoint(v,next+half),travel=next-v.s;
-  const heading=Math.atan2(front.z-rear.z,front.x-rear.x);
+  const heading=Math.atan2(front.z-rear.z,front.x-rear.x)+(travel>.001?Math.atan2(sideStep,travel):0);
   const atCircle=v.lane.r.r==='roundabout'||v.next&&(miniNodes.has(v.next.node)||v.next.lane.r.r==='roundabout')&&v.path.length-next<6;
   const yawStep=atCircle?Math.min(1.65*dt,travel*.83):Math.min(1.2*dt,travel*Math.tan(.64)/wheelbase);
   p.a=v.a+clamp(turnAngle(v.a,heading),-yawStep,yawStep);
@@ -3647,8 +3658,8 @@ function updateTraffic(dt){
    if(v.change&&v.s>=v.change.start+v.change.length){
     const to=v.change.to;v.s*=to.path.length/v.path.length;v.lane=to;v.path=to.path;v.change=null;v.changeAfter=clock+5;chooseNext(v)
    }
-   if(v.next&&v.s>=v.path.length+v.next.path.length){
-    v.previousTurn=v.next.path;v.s-=v.path.length+v.next.path.length;v.lane=v.next.lane;v.path=v.lane.path;v.arrivedAt=undefined;chooseNext(v)
+   if(v.next&&v.s>=v.path.length-(v.next.cutIn||0)+v.next.path.length){
+    v.previousTurn=v.next.path;v.entryS=v.next.cutOut||0;v.s+=v.entryS-(v.path.length-(v.next.cutIn||0)+v.next.path.length);v.lane=v.next.lane;v.path=v.lane.path;v.arrivedAt=undefined;chooseNext(v)
    }
   }
   v.model.visible=near<(economy?170:245);
