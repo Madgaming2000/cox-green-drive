@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-233841"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-234620"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f7f4e8;background:#a4c5cf;font:500 14px "DM Sans",Arial,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}#world{display:block;width:100vw;height:100dvh}.hud{position:fixed;inset:0;pointer-events:none}.hud button,.hud a{pointer-events:auto}.plaque,.journey,.nav,.dash,.actions button,.controls button{box-shadow:0 3px 15px #102b3445}.plaque{position:absolute;top:19px;left:20px;background:#123c38f5;border:1px solid #e9ebda88;border-radius:6px;padding:11px 17px 12px;min-width:205px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bfd6c8}.plaque h1{font:700 clamp(23px,3vw,34px)/1.06 Georgia,serif;margin:4px 0 0;letter-spacing:-1.3px}.actions{position:absolute;right:20px;top:20px;display:flex;gap:6px}button,.pill{border:1px solid #e4e8dba8;background:#163e39ed;color:#fff9e8;border-radius:6px;padding:9px 13px;font-weight:700}button:hover,button:focus-visible{background:#315b50;outline:2px solid #f5c477}.active{color:#162e2b;background:#e8bb6b}.journey{position:absolute;right:20px;top:68px;text-align:right;max-width:min(350px,45vw);background:#143934e8;border-right:3px solid #f9bd69;padding:9px 12px;font-size:13px;line-height:1.35}.nav{border:2px solid #eee7cc;border-radius:10px;background:#e9e4d2;position:absolute;left:20px;bottom:38px;padding:0;overflow:hidden}#mini{width:222px;height:141px;display:block}.nav span{display:block;background:#153c35;color:#fffbef;text-align:left;font-size:11px;padding:5px 9px;letter-spacing:1px}.dash{position:absolute;right:20px;bottom:38px;display:flex;gap:13px;align-items:center;background:#153a33ee;border-radius:9px;padding:10px 15px;border:1px solid #eae8d784}.dash b{font:700 40px/.92 "Barlow Condensed",Arial,sans-serif;font-variant-numeric:tabular-nums}.dash small{display:block;color:#dbe1d1;font-size:10px;letter-spacing:1px}.dash button{padding:9px 10px}.credit{position:absolute;bottom:8px;left:20px;font-size:10px;background:#123531d9;border-radius:3px;padding:3px 6px;color:#f1eedf}.credit a{color:inherit}.hints{position:absolute;bottom:9px;right:20px;background:#123531d9;border-radius:3px;padding:3px 7px;color:white;font-size:11px}.controls{position:absolute;bottom:31px;left:10px;right:10px;display:none;justify-content:space-between}.controls div{display:flex;gap:6px}.controls button{touch-action:none;user-select:none;width:49px;height:47px;font-size:19px}.controls button.on{background:#bd7b35}
 dialog{max-height:88dvh;width:min(480px,92vw);border:1px solid #a6b7a1;border-radius:12px;color:#153a32;background:#f8f4e7;padding:22px;box-shadow:0 12px 60px #0a272777}dialog::backdrop{background:#102e2b70}dialog h2{margin:0 0 10px;font:700 28px Georgia,serif}dialog p{line-height:1.6}dialog .dismiss{float:right;padding:5px 10px}dialog a{color:#24594b}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin:6px 0}#atlas{width:min(940px,96vw)}#bigmap{width:100%;height:min(52vh,470px);display:block;background:#e9e4d2;border-radius:6px;touch-action:none;cursor:grab}#atlas header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#atlas h2{margin:0}#atlas select{color:#254438;background:white;border:1px solid #b1b8a8;border-radius:5px;max-width:57%;padding:6px}#atlas footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#153c37;color:#fff4ce;z-index:3}.load h2{font:700 36px Georgia;margin:9px}.load small{color:#d3e1d4}.load[hidden]{display:none}
 @media(pointer:coarse),(max-width:700px){.controls{display:flex}.nav{left:10px;bottom:88px}#mini{width:148px;height:100px}.dash{right:10px;bottom:88px;gap:6px;padding:7px}.dash b{font-size:27px}.dash button{font-size:11px;padding:7px}.plaque{left:10px;top:10px;min-width:0;max-width:50vw;padding:7px 10px}.plaque h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}.actions{top:10px;right:8px;gap:3px}.actions button{font-size:11px;padding:7px}.journey{top:65px;right:8px;font-size:11px}.credit{left:10px}.hints{display:none}}@media(max-height:450px){#mini{width:123px;height:70px}.nav,.dash{bottom:82px}.journey{top:48px}.credit{bottom:4px}}
@@ -1048,6 +1048,14 @@ for(const [kind,x,z,roadY,a,w,side] of thicket.fixtures){
   }finally{baseLevel=null}})
  }
 }
+
+// Fill any gaps where the Thicket's approaches meet the circulating lanes: a tarmac strip under every route,
+// sitting just below the modelled surface so it only shows where that surface is missing.
+for(const [id,r] of Object.entries(thicket.routes)){const path=lineMetric(r.p);let lastY=null;const pts=[];
+ for(let s=0;s<=path.length;s+=2){const p=along(path,Math.min(s,path.length-.01)),h=junctionHeight(p.x,p.z);if(h!=null)lastY=h;pts.push([p.x,p.z,h])}
+ let carry=null;for(const q of pts){if(q[2]==null)q[2]=carry;else carry=q[2]}carry=null;for(let i=pts.length-1;i>=0;i--){if(pts[i][2]==null)pts[i][2]=carry;else carry=pts[i][2]}
+ if(pts.some(q=>q[2]==null))continue;const w=r.w+.8;
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];defer(a[0],a[1],()=>{baseLevel=0;try{orientStrip([a[0],a[1]],[b[0],b[1]],w,a[2]-.03,b[2]-.03,0x696b6c)}finally{baseLevel=null}})}}
 
 const motorwayLampSpots=[...motorway.lamps.map(l=>[l[0],l[1]]),...thicket.fixtures.filter(f=>f[0]==='lamp').map(f=>[f[1],f[2]])],nearMotorwayLamp=(x,z)=>motorwayLampSpots.some(p=>Math.abs(p[0]-x)<45&&Math.abs(p[1]-z)<45&&Math.hypot(p[0]-x,p[1]-z)<45);
 for(let p of D.posts){
@@ -4136,9 +4144,9 @@ function updateTraffic(dt){
   // Stuck recovery, the way open-world games do it: vanish if unseen, otherwise re-route, then squeeze through.
   const atRed=v.lane.signal&&streetPhase(v.lane.signal.f.id,clock)!=='green'&&v.path.length-v.s<30;
   if(v.speed<.2&&!atRed&&!(v.lane.bayS!==undefined&&v.s<=v.lane.bayS+.5))v.stuckFor=(v.stuckFor||0)+dt;else v.stuckFor=0;
-  if(v.stuckFor>5&&!inView(v.x,elevation(v.x,v.z)+v.y+1,v.z,400)){grants.delete(v);recycleTraffic(i);continue}
+  if(v.stuckFor>3.5&&!inView(v.x,elevation(v.x,v.z)+v.y+1,v.z,400)){grants.delete(v);recycleTraffic(i);continue}
   if(v.stuckFor>9&&!v.rerouted){v.rerouted=true;grants.delete(v);if(v.next&&v.s<v.path.length-2)chooseNext(v,v.next.lane)}
-  if(v.stuckFor>(v.next&&junctionNodes.has(v.lane.end)&&v.path.length-v.s<14?9:14)&&clock>=(v.ghostUntil||0)){v.ghostUntil=clock+5;v.stuckFor=4}
+  if(v.stuckFor>(v.next&&junctionNodes.has(v.lane.end)&&v.path.length-v.s<14?5:8)&&clock>=(v.ghostUntil||0)){v.ghostUntil=clock+5;v.stuckFor=4}
   if(!v.next&&v.stuckFor>8&&Math.hypot(v.x-player.x,v.z-player.z)>50){recycleTraffic(i);continue}
   if(v.speed>2)v.rerouted=false;
   if(think)planTraffic(v);
@@ -4160,7 +4168,7 @@ function updateTraffic(dt){
    if(!v.leaveBay)v.leaveBay=clock+8+v.id%7
   }
 
-  if(v.next&&junctionNodes.has(v.lane.end)&&v.lane.r.r!=='roundabout'&&grants.get(v)!==v.next&&v.s<=v.path.length&&clock>=(v.ghostUntil||0)){
+  if(v.next&&junctionNodes.has(v.lane.end)&&v.lane.r.r!=='roundabout'&&!(v.lane.r.h==='motorway'||v.lane.r.h==='trunk'||(/motorway/.test(v.lane.r.h||'')&&/motorway/.test(v.next.lane.r.h||'')))&&grants.get(v)!==v.next&&v.s<=v.path.length&&clock>=(v.ghostUntil||0)){
    const hold=Math.max(v.s,v.path.length-v.model.userData.s.length*.5-1.7);
    if(next>hold){next=hold;v.speed=0;v.accel=0}
   }
