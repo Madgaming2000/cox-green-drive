@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-200311"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="build" content="20261207-200951"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#173a34"><title>Cox Green Drive · Maidenhead</title><style>
 *{box-sizing:border-box}body{margin:0;color:#f7f4e8;background:#a4c5cf;font:500 14px "DM Sans",Arial,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}#world{display:block;width:100vw;height:100dvh}.hud{position:fixed;inset:0;pointer-events:none}.hud button,.hud a{pointer-events:auto}.plaque,.journey,.nav,.dash,.actions button,.controls button{box-shadow:0 3px 15px #102b3445}.plaque{position:absolute;top:19px;left:20px;background:#123c38f5;border:1px solid #e9ebda88;border-radius:6px;padding:11px 17px 12px;min-width:205px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#bfd6c8}.plaque h1{font:700 clamp(23px,3vw,34px)/1.06 Georgia,serif;margin:4px 0 0;letter-spacing:-1.3px}.actions{position:absolute;right:20px;top:20px;display:flex;gap:6px}button,.pill{border:1px solid #e4e8dba8;background:#163e39ed;color:#fff9e8;border-radius:6px;padding:9px 13px;font-weight:700}button:hover,button:focus-visible{background:#315b50;outline:2px solid #f5c477}.active{color:#162e2b;background:#e8bb6b}.journey{position:absolute;right:20px;top:68px;text-align:right;max-width:min(350px,45vw);background:#143934e8;border-right:3px solid #f9bd69;padding:9px 12px;font-size:13px;line-height:1.35}.nav{border:2px solid #eee7cc;border-radius:10px;background:#e9e4d2;position:absolute;left:20px;bottom:38px;padding:0;overflow:hidden}#mini{width:222px;height:141px;display:block}.nav span{display:block;background:#153c35;color:#fffbef;text-align:left;font-size:11px;padding:5px 9px;letter-spacing:1px}.dash{position:absolute;right:20px;bottom:38px;display:flex;gap:13px;align-items:center;background:#153a33ee;border-radius:9px;padding:10px 15px;border:1px solid #eae8d784}.dash b{font:700 40px/.92 "Barlow Condensed",Arial,sans-serif;font-variant-numeric:tabular-nums}.dash small{display:block;color:#dbe1d1;font-size:10px;letter-spacing:1px}.dash button{padding:9px 10px}.credit{position:absolute;bottom:8px;left:20px;font-size:10px;background:#123531d9;border-radius:3px;padding:3px 6px;color:#f1eedf}.credit a{color:inherit}.hints{position:absolute;bottom:9px;right:20px;background:#123531d9;border-radius:3px;padding:3px 7px;color:white;font-size:11px}.controls{position:absolute;bottom:31px;left:10px;right:10px;display:none;justify-content:space-between}.controls div{display:flex;gap:6px}.controls button{touch-action:none;user-select:none;width:49px;height:47px;font-size:19px}.controls button.on{background:#bd7b35}
 dialog{max-height:88dvh;width:min(480px,92vw);border:1px solid #a6b7a1;border-radius:12px;color:#153a32;background:#f8f4e7;padding:22px;box-shadow:0 12px 60px #0a272777}dialog::backdrop{background:#102e2b70}dialog h2{margin:0 0 10px;font:700 28px Georgia,serif}dialog p{line-height:1.6}dialog .dismiss{float:right;padding:5px 10px}dialog a{color:#24594b}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin:6px 0}#atlas{width:min(940px,96vw)}#bigmap{width:100%;height:min(52vh,470px);display:block;background:#e9e4d2;border-radius:6px;touch-action:none;cursor:grab}#atlas header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#atlas h2{margin:0}#atlas select{color:#254438;background:white;border:1px solid #b1b8a8;border-radius:5px;max-width:57%;padding:6px}#atlas footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#153c37;color:#fff4ce;z-index:3}.load h2{font:700 36px Georgia;margin:9px}.load small{color:#d3e1d4}.load[hidden]{display:none}
 @media(pointer:coarse),(max-width:700px){.controls{display:flex}.nav{left:10px;bottom:88px}#mini{width:148px;height:100px}.dash{right:10px;bottom:88px;gap:6px;padding:7px}.dash b{font-size:27px}.dash button{font-size:11px;padding:7px}.plaque{left:10px;top:10px;min-width:0;max-width:50vw;padding:7px 10px}.plaque h1{font-size:20px}.eyebrow{font-size:8px;letter-spacing:1px}.actions{top:10px;right:8px;gap:3px}.actions button{font-size:11px;padding:7px}.journey{top:65px;right:8px;font-size:11px}.credit{left:10px}.hints{display:none}}@media(max-height:450px){#mini{width:123px;height:70px}.nav,.dash{bottom:82px}.journey{top:48px}.credit{bottom:4px}}
@@ -222,7 +222,10 @@ function tree(x,z,h,cone=false){let r=h*(cone?.28:.40),a=x*2.37+z;for(let j=0;j<
  for(let i=0;i<4;i++){let ang=a+i*2.399,dx=Math.cos(ang),dz=Math.sin(ang),width=h*.013;
   const lo=[x,h*.30,z],hi=[x+dx*r*.58,h*(.54+i*.035),z+dz*r*.58];
   quad([lo[0]+dz*width,lo[1],lo[2]-dx*width],[lo[0]-dz*width,lo[1],lo[2]+dx*width],[hi[0]-dz*width*.35,hi[1],hi[2]+dx*width*.35],[hi[0]+dz*width*.35,hi[1],hi[2]-dx*width*.35],0x705746)}
- for(let j=0;j<11;j++){let b=a+j*2.399,k=j<6?.42:.14,px=x+Math.cos(b)*r*k,pz=z+Math.sin(b)*r*k;branchCard(px,pz,h*(j<6?.27+.055*Math.sin(b):.47),r*(j<6?1.56:1.32),h*(j<6?.63:.62),b, j%3===0?0xd4dcba:0xf1ebce,(j%2-.5)*r*.38)}}
+ const tint=[[0xd4dcba,0xf1ebce],[0xc6d3a6,0xe3e6c2],[0xdbd8b0,0xf4ecc8],[0xbfcf9f,0xdfe5bd]][Math.floor(Math.abs(Math.sin(x*12.9898+z*78.233))*4)%4];
+ for(let j=0;j<11;j++){let b=a+j*2.399,k=j<6?.42:.14,px=x+Math.cos(b)*r*k,pz=z+Math.sin(b)*r*k;branchCard(px,pz,h*(j<6?.27+.055*Math.sin(b):.47),r*(j<6?1.56:1.32),h*(j<6?.63:.62),b, j%3===0?tint[0]:tint[1],(j%2-.5)*r*.38)}
+ // Rounded crown: cards leaning outwards all round, so the tree has volume from every angle and from above.
+ if(!cone)for(let j=0;j<7;j++){let b=a+j*TAU/7+.3,px=x+Math.cos(b)*r*.28,pz=z+Math.sin(b)*r*.28;branchCard(px,pz,h*.62,r*1.15,h*.34,b+Math.PI/2,j%2?tint[0]:tint[1],r*.55)}}
 function gardenFence(x,z,l,a){
  for(const h of [.29,.72])beam(x,z,l,.095,.1,h,0x947c59,a);
  const n=Math.ceil(l/.7);for(let j=0;j<=n;j++){const d=l*(j/n-.5);beam(x+d*Math.cos(a),z+d*Math.sin(a),.11,.13,.96,0,0xa18a66,a)}
@@ -3409,20 +3412,20 @@ for(const kind of ['surface','asphalt']){const m=materials[kind],before=m.onBefo
 const postRT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),bloomA=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),bloomB=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});
 const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1),quadScene=new T.Scene(),postQuad=new T.Mesh(new T.PlaneGeometry(2,2));quadScene.add(postQuad);
 const fullVert='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const brightPass=new T.ShaderMaterial({uniforms:{tex:{value:null}},vertexShader:fullVert,fragmentShader:'uniform sampler2D tex;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(c*smoothstep(.8,1.6,l),1.);}'});
+const brightPass=new T.ShaderMaterial({uniforms:{tex:{value:null}},vertexShader:fullVert,fragmentShader:'uniform sampler2D tex;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(c*smoothstep(1.,2.,l),1.);}'});
 const blurPass=new T.ShaderMaterial({uniforms:{tex:{value:null},dir:{value:new T.Vector2()}},vertexShader:fullVert,fragmentShader:'uniform sampler2D tex;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(tex,vUv).rgb*.227;c+=(texture2D(tex,vUv+dir*1.38).rgb+texture2D(tex,vUv-dir*1.38).rgb)*.316;c+=(texture2D(tex,vUv+dir*3.23).rgb+texture2D(tex,vUv-dir*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}'});
 const finalPass=new T.ShaderMaterial({uniforms:{scene:{value:null},bloom:{value:null},exposure:{value:1},time:{value:0},night:{value:0}},vertexShader:fullVert,
  fragmentShader:`uniform sampler2D scene,bloom;uniform float exposure,time,night;varying vec2 vUv;
  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
  float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+time)*43758.5453);}
  void main(){vec2 d=(vUv-.5);float r=dot(d,d);
-  vec3 c=vec3(texture2D(scene,vUv+d*r*.006).r,texture2D(scene,vUv).g,texture2D(scene,vUv-d*r*.006).b);
-  c+=texture2D(bloom,vUv).rgb*(.55+.35*night);
+  vec3 c=texture2D(scene,vUv).rgb;
+  c+=texture2D(bloom,vUv).rgb*(.35+.35*night);
   c=aces(c*exposure);
   // Warm, slightly lifted grade with soft highlights.
   c=pow(c,vec3(.95,.98,1.05));c=mix(c,c*vec3(1.08,1.0,.88),.7-.5*night);c=mix(c,c*c*(3.-2.*c),.35);
   c*=1.-smoothstep(.12,.62,r)*.38;
-  c+=(hash(vUv*913.)-.5)*.035;
+  c+=(hash(vUv*913.)-.5)*.012;
   gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`});
 const renderDirect=renderer.render.bind(renderer),postSize=new T.Vector2();
 renderer.render=(sc,cam)=>{
@@ -3440,13 +3443,32 @@ renderer.render=(sc,cam)=>{
 // The CSS vignette is replaced by the shader one on High.
 const cssGrade=$('grade');if(cssGrade)cssGrade.style.display=gfxHigh?'none':'';
 // Weather drives the wetness: always a little damp, properly wet under heavy cloud; sky colour feeds the reflections.
-const wetFromSky=updateSky;updateSky=function(dt){wetFromSky(dt);const cov=skyUniforms.coverage.value;wetUniforms.wetness.value=gfxHigh?clamp((cov-.3)/.35,.28,1):.15;
+// Rain: falls when the cloud is heavy; roads get wet while it rains and slowly dry afterwards.
+let weatherMode=new URLSearchParams(location.search).has('rain')?'rain':'auto';try{weatherMode=localStorage.getItem('coxGreenWeather')||weatherMode}catch(e){}
+const rainState={amount:0,wet:weatherMode==='rain'?1:0},RAIN=gfxHigh?2600:1200,rainGeo=new T.BufferGeometry(),rainPos=new Float32Array(RAIN*6),rainSeed=new Float32Array(RAIN*2);
+for(let i=0;i<RAIN;i++){const x=Math.random()*70-35,y=Math.random()*30,z=Math.random()*70-35;rainPos.set([x,y,z,x,y,z],i*6);rainSeed[i*2]=0;rainSeed[i*2+1]=1}
+rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));rainGeo.setAttribute('tail',new T.BufferAttribute(rainSeed,1));
+const rainMat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{time:{value:0},amount:{value:0},wind:{value:new T.Vector2(.6,.3)}},
+ vertexShader:'attribute float tail;uniform float time;uniform vec2 wind;varying float vA;void main(){vec3 p=position;float y=mod(p.y-time*14.,30.)-6.;p.y=y+tail*.55;p.xz+=wind*(tail*.06);vA=tail;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+ fragmentShader:'uniform float amount;varying float vA;void main(){gl_FragColor=vec4(.78,.82,.88,amount*.32*(1.-vA*.6));}'});
+const rain=new T.LineSegments(rainGeo,rainMat);rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+const wetFromSky=updateSky;updateSky=function(dt){wetFromSky(dt);const cov=skyUniforms.coverage.value,raining=weatherMode==='rain'||(weatherMode==='auto'&&cov>.66);
+ if(weatherMode==='rain'){skyUniforms.coverage.value=Math.max(cov,.8)}if(weatherMode==='dry')skyUniforms.coverage.value=Math.min(cov,.5);
+ rainState.amount+=clamp((raining?(weatherMode==='rain'?1:clamp((cov-.66)/.12,.4,1)):0)-rainState.amount,-dt/8,dt/8);
+ rainState.wet=clamp(rainState.wet+(rainState.amount>.15?dt/35*rainState.amount:-dt/150),0,1);
+ rain.visible=rainState.amount>.02;rain.position.set(camera.position.x,elevation(camera.position.x,camera.position.z),camera.position.z);rainMat.uniforms.amount.value=rainState.amount;rainMat.uniforms.time.value=(performance.now()/1000)%1000;
+ wetUniforms.wetness.value=rainState.wet;
+ // Rain dims the sun so shadows go soft and grey.
+ sun.intensity*=1-.75*rainState.amount;daylight.intensity*=1-.15*rainState.amount;
  wetUniforms.wetSky.value.copy(skyUniforms.horizonCol.value).lerp(skyUniforms.zenithCol.value,.35).multiplyScalar(1.1);
  // Warmer, thicker distance haze for that soft golden look.
  if(gfxHigh){scene.fog.density*=1.2;scene.fog.color.lerp(skyUniforms.sunCol.value,.12*skyUniforms.sunVis.value)}};
 // Menu switch.
 {const row=document.createElement('div');row.className='row';row.innerHTML='<button id="gfxHigh">High</button><button id="gfxLow">Low</button>';
  const h=document.createElement('h3');h.textContent='Graphics';const panel=$('menuPanel');panel.append(h,row);
+ const wh=document.createElement('h3');wh.textContent='Weather';const wrow=document.createElement('div');wrow.className='row';wrow.innerHTML='<button data-w="auto">Changing</button><button data-w="rain">Rain</button><button data-w="dry">Dry</button>';panel.append(wh,wrow);
+ const paintW=()=>wrow.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===weatherMode));paintW();
+ wrow.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{weatherMode=b.dataset.w;try{localStorage.setItem('coxGreenWeather',weatherMode)}catch(e){}paintW()});
  const paint=()=>{$('gfxHigh').classList.toggle('on',gfxHigh);$('gfxLow').classList.toggle('on',!gfxHigh)};paint();
  const set=v=>{gfxHigh=v;try{localStorage.setItem('coxGreenGfx',v?'high':'low')}catch(e){}if(cssGrade)cssGrade.style.display=v?'none':'';paint()};
  $('gfxHigh').onclick=()=>set(true);$('gfxLow').onclick=()=>set(false)}
