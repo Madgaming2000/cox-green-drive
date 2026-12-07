@@ -70,6 +70,11 @@ function ringTri(rings,cb){let vs=rings.map(r=>r.map(p=>new T.Vector2(p[0],p[1])
 function ground(rings,y,col,kind='plain'){ringTri(rings,(a,b,c)=>tri([a[0],y,a[1]],[b[0],y,b[1]],[c[0],y,c[1]],col,kind))}
 function beam(x,z,w,d,h,y,col,a=0){
  let u=Math.cos(a),v=Math.sin(a);let p=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([l,s])=>[x+l*u-s*v,z+l*v+s*u]);let hi=p.map(q=>[q[0],y+h,q[1]]),lo=p.map(q=>[q[0],y,q[1]]);quad(...hi,col);for(let i=0;i<4;i++){let j=(i+1)%4;quad(lo[i],lo[j],hi[j],hi[i],col)}}
+// Round tapered tube between two 3D points (used for motorway lighting columns and arms).
+function tube(p,q,r0,r1,col,n=14){const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d)||1,u=d.map(v=>v/L);let ax=Math.abs(u[1])<.9?[0,1,0]:[1,0,0];
+ let e1=[u[1]*ax[2]-u[2]*ax[1],u[2]*ax[0]-u[0]*ax[2],u[0]*ax[1]-u[1]*ax[0]];const l1=Math.hypot(...e1);e1=e1.map(v=>v/l1);const e2=[u[1]*e1[2]-u[2]*e1[1],u[2]*e1[0]-u[0]*e1[2],u[0]*e1[1]-u[1]*e1[0]];
+ const ring=(c,r,j)=>{const t=j*TAU/n,cs=Math.cos(t)*r,sn=Math.sin(t)*r;return [c[0]+e1[0]*cs+e2[0]*sn,c[1]+e1[1]*cs+e2[1]*sn,c[2]+e1[2]*cs+e2[2]*sn]};
+ for(let j=0;j<n;j++)quad(ring(p,r0,j),ring(p,r0,j+1),ring(q,r1,j+1),ring(q,r1,j),col)}
 function stripe(a,b,width,height,col){let len=dist(a,b);if(len<.01)return;let dx=-(b[1]-a[1])/len*width/2,dz=(b[0]-a[0])/len*width/2;quad([a[0]+dx,height,a[1]+dz],[b[0]+dx,height,b[1]+dz],[b[0]-dx,height,b[1]-dz],[a[0]-dx,height,a[1]-dz],col)}
 const surfaceColor={airfieldParking:0xa7a399,driveway:0x969087,motorwayLandscape:0x747575,airstrip:0xa7af80,courtParking:0x97938a,centrePaving:0xb1947b,pubPatio:0xcebd9f,frontpath:0xaaa8a0,junction:0x6d706f,road:0x6d706f,pavement:0xb3ada2,forecourt:0xb7a994,parking:0x90908b,grass:0x9cae72,grassland:0xa8b771,farmland:0xb5b777,wood:0x849169,forest:0x87946b,park:0xa2b481,water:0x8aada9,pitch:0x89a677,meadow:0xa5aa76};
 const surfaceY={airfieldParking:.185,driveway:.048,motorwayLandscape:.064,airstrip:-.013,courtParking:.026,centrePaving:.169,pubPatio:.173,frontpath:.14,junction:.074,road:.065,pavement:.15,forecourt:.16,parking:.015,wood:-.046,forest:-.047,pitch:-.024,water:-.022};
@@ -835,13 +840,9 @@ function motorwayLamp([x,z,axis]){
  defer(x,z,()=>{
   baseLevel=0;
   try{
-   beam(x,z,.24,.24,1.2,base,0x707d83,axis);
-   beam(x,z,.18,.18,top-base-.20,base,0x89969b,axis);
-   beam(x,z,reach*2,.145,.16,top-.25,0x89969b,axis);
-   for(const head of heads){
-    beam(head.x,head.z,.94,.44,.18,top-.24,0x536269,axis);
-    beam(head.x,head.z,.81,.37,.035,top-.27,0xf8edc7,axis)
-   }
+   const g=0x9ca5a8;tube([x,base-.1,z],[x,base+1.3,z],.19,.18,0x8f989b);tube([x,base+1.3,z],[x,top-.35,z],.15,.1,g);
+   for(const head of heads){const ex=head.x,ez=head.z;tube([x,top-.35,z],[x+(ex-x)*.25,top-.16,z+(ez-z)*.25],.08,.065,g);tube([x+(ex-x)*.25,top-.16,z+(ez-z)*.25],[ex,top-.12,ez],.065,.055,g);
+    beam(ex,ez,.82,.3,.1,top-.2,0x4c565b,axis);beam(ex,ez,.7,.24,.02,top-.215,0xf8edc7,axis)}
   }finally{baseLevel=null}
  })
 }
@@ -1020,8 +1021,9 @@ for(const [kind,x,z,roadY,a,w,side] of thicket.fixtures){
   const lx=x+side*Math.sin(a)*reach,lz=z-side*Math.cos(a)*reach,top=foot+9.25;
   streetlights.push({motorway:true,x,z,lensX:lx,lensZ:lz,lensY:top-.14,baseY:roadY});
   defer(x,z,()=>{baseLevel=0;try{
-   beam(x,z,.18,.18,top-poleY-.06,poleY,0x8c9592,a);beam((x+lx)/2,(z+lz)/2,.11,reach+.12,.115,top-.1,0x7e8887,a);
-   beam(lx,lz,.68,.30,.14,top-.16,0x526062,a);beam(lx,lz,.57,.24,.024,top-.185,0xf8edc7,a)
+   const g=0x9ca5a8;tube([x,poleY-.1,z],[x,poleY+1.2,z],.16,.15,0x8f989b);tube([x,poleY+1.2,z],[x,top-.3,z],.12,.085,g);
+   tube([x,top-.3,z],[x+(lx-x)*.3,top-.12,z+(lz-z)*.3],.065,.055,g);tube([x+(lx-x)*.3,top-.12,z+(lz-z)*.3],[lx,top-.08,lz],.055,.05,g);
+   beam(lx,lz,.72,.28,.1,top-.16,0x4c565b,a);beam(lx,lz,.6,.22,.02,top-.175,0xf8edc7,a)
   }finally{baseLevel=null}})
  }else{
   const heights={blueDiagram:2.5,whiteDiagram:2.45,town:2.1,chevrons:.78,end:1.24,clearway:.90,exitA4:1.8,marker:.60,laneBoard:1.45,paired:1.55};
@@ -1033,6 +1035,7 @@ for(const [kind,x,z,roadY,a,w,side] of thicket.fixtures){
  }
 }
 
+const motorwayLampSpots=[...motorway.lamps.map(l=>[l[0],l[1]]),...thicket.fixtures.filter(f=>f[0]==='lamp').map(f=>[f[1],f[2]])],nearMotorwayLamp=(x,z)=>motorwayLampSpots.some(p=>Math.abs(p[0]-x)<45&&Math.abs(p[1]-z)<45&&Math.hypot(p[0]-x,p[1]-z)<45);
 for(let p of D.posts){
  const [kind,x,z,a]=p;if(kind==='signal'||deckCorridor(x,z))continue;
  if(['lampSmall','lampTall','street_lamp'].includes(kind)){
@@ -1041,6 +1044,7 @@ for(let p of D.posts){
    if(D.foundation.lamps.every(l=>Math.hypot(l[0]-x,l[1]-z)>16))D.foundation.lamps.push([x,z,a]);
    continue
   }
+  if(kind==='lampTall'&&nearMotorwayLamp(x,z))continue;
   const fixture=streetlightFixture(p);
   // Drop any lamp whose column or arm would pass through a bridge deck overhead.
   {const g=elevation(x,z);let clash=false;for(let t=0;t<=1.001&&!clash;t+=.2){const X=x+fixture.dx*fixture.reach*t,Z=z+fixture.dz*fixture.reach*t;
@@ -3210,67 +3214,87 @@ const lifeHash=(s,k=0)=>{let h=2166136261^k;for(let i=0;i<s.length;i++){h^=s.cha
 function lifeBox(x,z,w,d,h,y,col,a,kind='plain'){const u=Math.cos(a),v=Math.sin(a);const p=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([l,s])=>[x+l*u-s*v,z+l*v+s*u]);
  const hi=p.map(q=>[q[0],y+h,q[1]]),lo=p.map(q=>[q[0],y,q[1]]);quad(...hi,col,kind);for(let i=0;i<4;i++){const j=(i+1)%4;quad(lo[i],lo[j],hi[j],hi[i],col,kind,[[0,0],[1,0],[1,h/3],[0,h/3]].map(([s,t],k)=>[(k===1||k===2?Math.hypot(lo[j][0]-lo[i][0],lo[j][2]-lo[i][2]):0)/3,t]))}}
 const lifeFree=(x,z,a,l,w)=>{const poly=boxPoly(x,z,a,l,w);return !solidGrid.get(x,z,3).some(r=>contact(poly,r))};
-const drivewayCars=[];
+const drivewayCars=[],lifeDebug={cars:drivewayCars,segs:[],bins:[],poles:[],wires:[],shrubs:[]};window.__lifeDebug=lifeDebug;
+// Real map surfaces, so nothing lands on a road, pavement, front path or drive.
+const SURF={road:'road',pavement:'pave',frontpath:'path',driveway:'drive',parking:'drive',forecourt:'drive',junction:'road'};
+const surfGrid=new Grid(30);for(const [k,rings] of D.surfaces)if(SURF[k]&&rings&&rings[0]&&rings[0].length>2)surfGrid.add({k:SURF[k],rings},rings[0],0);
+const surfAt=(x,z)=>{const out=new Set();for(const s of surfGrid.get(x,z,0))if(!out.has(s.k)&&inPolygon([x,z],s.rings))out.add(s.k);return out};
+const inBuilding=(x,z)=>solidGrid.get(x,z,0).some(r=>inPolygon([x,z],r));
+const clearAt=(x,z,deny=['road','pave','path','drive'])=>{if(inBuilding(x,z))return false;const s=surfAt(x,z);return !deny.some(k=>s.has(k))};
+const clearBox=(x,z,a,l,w,deny)=>{const c=Math.cos(a),sn=Math.sin(a);for(const [i,j] of [[0,0],[.5,.5],[.5,-.5],[-.5,.5],[-.5,-.5],[.5,0],[-.5,0],[0,.5],[0,-.5]])if(!clearAt(x+c*i*l-sn*j*w,z+sn*i*l+c*j*w,deny))return false;return lifeFree(x,z,a,l,w)};
+const wallGrid=new Grid(10),wallNear=(x,z)=>wallGrid.get(x,z,.6).some(p=>Math.hypot(p[0]-x,p[1]-z)<.6);
 for(const o of D.build){
  if(o.m!=='house'||!o.f||!o.f[0]||!o.f[1])continue;
  const [door,road]=o.f,len=Math.hypot(door[0]-road[0],door[1]-road[1]);if(len<4)continue;
  const ux=(door[0]-road[0])/len,uz=(door[1]-road[1])/len,rx=-uz,rz=ux,a=Math.atan2(rz,rx),toHouse=Math.atan2(uz,ux);
- const off=(roadWidth.get(o.road)||6)/2+2.25,depth=len-off-.4;if(depth<2)continue;
+ // Walk from the front door towards the road until we reach the real pavement (or road): the garden ends there.
+ let edge=null;for(let t=.8;t<len;t+=.2){const x=door[0]-ux*t,z=door[1]-uz*t,s=surfAt(x,z);if(s.has('pave')||s.has('road')){edge=t;break}}
+ if(edge===null||edge<2.2)continue;
  const r1=lifeHash(o.i,1),r2=lifeHash(o.i,2),r3=lifeHash(o.i,3),r4=lifeHash(o.i,4);
- const bx=road[0]+ux*off,bz=road[1]+uz*off,side=r1<.5?1:-1;
+ const back=edge-.2,bx=door[0]-ux*back,bz=door[1]-uz*back,side=r1<.5?1:-1,depth=back-.3;
  const frontage=clamp(o.units?7.5:o.w*1.05,5.5,11);
  const kind=openPlanRoads.has(o.road)?(r2<.75?'open':r2<.92?'hedge':'wall'):walledRoads.has(o.road)?(r2<.6?'wall':r2<.85?'hedge':'open'):(r2<.38?'open':r2<.62?'hedge':r2<.84?'wall':'fence');
- // Driveway car, beside the front path on the driveway side.
- const carType=[0,0,0,1,2,3,3,5,0,3,4,1][Math.floor(r3*12)],spec=fleet[carType],hasCar=depth>=spec.length+.9&&r4<.62;
- let car=null;
- if(hasCar){const lat=side*(1.0+spec.span/2+.25),along=off+.45+spec.length/2,cx=road[0]+ux*along+rx*lat,cz=road[1]+uz*along+rz*lat,ca=r2<.7?toHouse:toHouse+Math.PI;
-  if(lifeFree(cx,cz,ca,spec.length+.3,spec.span+.2)){car={cx,cz,ca,type:carType,col:carPalette[1+Math.floor(r1*997)%(carPalette.length-1)]};drivewayCars.push(car);addSolid([boxPoly(cx,cz,ca,spec.length,spec.span)])}}
+ // Driveway car beside the path; try the other side if the first does not fit.
+ const carType=[0,0,0,1,2,3,3,5,0,3,4,1][Math.floor(r3*12)],spec=fleet[carType];let car=null,carSide=side;
+ if(depth>=spec.length+.7&&r4<.62)for(const sd of [side,-side]){const lat=sd*(1.0+spec.span/2+.25),along=back-.35-spec.length/2,cx=door[0]-ux*along+rx*lat,cz=door[1]-uz*along+rz*lat,ca=r2<.7?toHouse:toHouse+Math.PI;
+  if(clearBox(cx,cz,ca,spec.length+.3,spec.span+.2,['road','pave','path'])){car={cx,cz,ca,type:carType,col:carPalette[1+Math.floor(r1*997)%(carPalette.length-1)],depth,side:sd,back,door,ux,uz,rx,rz,toHouse};carSide=sd;drivewayCars.push(car);addSolid([boxPoly(cx,cz,ca,spec.length,spec.span)]);break}}
+ // Boundary pieces: only where the ground is clear, right along the back of the pavement, not doubling a neighbour's wall.
+ const pieces=[];if(kind!=='open'){let run=null;const step=.25,gap0=carSide>0?.75:-4.6,gap1=carSide>0?4.6:-.75;
+  for(let t=-frontage/2;t<=frontage/2+1e-6;t+=step){const x=bx+rx*t,z=bz+rz*t;
+   const ok=!(t>-.75&&t<.75)&&!(t>gap0&&t<gap1)&&clearAt(x,z)&&!wallNear(x,z)&&(()=>{const s=surfAt(x-ux*.55,z-uz*.55);return s.has('pave')||s.has('road')})();
+   if(ok){if(!run)run=[t,t];run[1]=t}else if(run){pieces.push(run);run=null}}
+  if(run)pieces.push(run)}
+ const keep=pieces.filter(([s0,s1])=>s1-s0>=.8);
+ for(const [s0,s1] of keep){for(let t=s0;t<=s1;t+=.5)wallGrid.add([bx+rx*t,bz+rz*t],[[bx+rx*t,bz+rz*t]],0);lifeDebug.segs.push({id:o.i,kind,a:[bx+rx*s0,bz+rz*s0],b:[bx+rx*s1,bz+rz*s1]})}
+ // Bins against the house front, on the side away from the car, only where there is clear ground.
+ const bins=[];if(r1>.45)for(let k=0;k<(r2>.5?2:1);k++)for(const out of [.6,1.1]){const t=-carSide*(1.25+k*.68),x=door[0]-ux*out+rx*t,z=door[1]-uz*out+rz*t;
+  if(clearBox(x,z,toHouse,.7,.8,['road','pave','path','drive'])){bins.push([x,z]);lifeDebug.bins.push({id:o.i,p:[x,z]});break}}
+ // A shrub by the house front.
+ let shrub=null;if(kind!=='fence'&&depth>3.2&&r4>.3){const t=-carSide*(1.6+r2*1.4),x=door[0]-ux*1.3+rx*t,z=door[1]-uz*1.3+rz*t;if(clearBox(x,z,a,1.6,.6,['road','pave','path','drive']))shrub=[x,z,1.1+r3*.6]}
  defer(bx,bz,()=>{
-  // Boundary along the pavement, with gaps for the path and the driveway.
-  const gaps=[[-.65,.65],side>0?[.9,4.4]:[-4.4,-.9]],segs=[];let s=-frontage/2;
-  for(const [g0,g1] of gaps.sort((p,q)=>p[0]-q[0])){if(g0>s+.3)segs.push([s,g0]);s=Math.max(s,g1)}if(frontage/2>s+.3)segs.push([s,frontage/2]);
-  for(const [s0,s1] of segs){const m=(s0+s1)/2,l=s1-s0,x=bx+rx*m,z=bz+rz*m;
+  for(const [s0,s1] of keep){const m=(s0+s1)/2,l=s1-s0+.25,x=bx+rx*m,z=bz+rz*m;
    if(kind==='wall'){lifeBox(x,z,l,.24,.62,-.05,[0xa65f48,0xb06a50,0x9c5a46][Math.floor(r3*3)],a,'brick');lifeBox(x,z,l+.04,.3,.07,.57,0xb9ada0,a)}
    else if(kind==='hedge')hedge(x,z,l,a);
-   else if(kind==='fence'){lifeBox(x,z,l,.05,1.05,0,0x7a5c41,a);for(let t=s0;t<=s1+.01;t+=1.8)lifeBox(bx+rx*t,bz+rz*t,.1,.1,1.15,0,0x5e4733,a)}
-   else if(r3<.55){const t=s0+l*(.2+.6*r4);hedge(bx+rx*t+ux*.6,bz+rz*t+uz*.6,1.1+r1*.6,a+.4*(r2-.5))}}
-  // Shrubs by the house front on open-plan and hedged plots.
-  if(kind!=='fence'&&depth>3.2&&r4>.3){const t=-side*(1.4+r2*1.6),q=door[0]-ux*1.1+rx*t,w=door[1]-uz*1.1+rz*t;hedge(q,w,1.2+r3*.8,a)}
-  // Wheelie bins against the house, away from the driveway.
-  if(r1>.45){const n=r2>.5?2:1;for(let k=0;k<n;k++){const t=-side*(1.25+k*.68),x=door[0]-ux*.55+rx*t,z=door[1]-uz*.55+rz*t,col=[0x26292b,0x3d5a3a,0x2f4f7a,0x5f6467][Math.floor((r3+k*.37)*4)%4];
-   lifeBox(x,z,.58,.72,.92,0,col,toHouse);lifeBox(x,z,.62,.78,.06,.92,col,toHouse);lifeBox(x+ux*.36,z+uz*.36,.5,.05,.05,.86,0x1d1f20,toHouse)}}
-  // Paved driveway under the car side.
-  if(hasCar||r3<.5){const m=side*2.65,l=depth,x=road[0]+ux*(off+l/2)+rx*m,z=road[1]+uz*(off+l/2)+rz*m;
-   const hw=1.65,hl=l/2,c=Math.cos(toHouse),sn=Math.sin(toHouse),pt=(i,j)=>[x+c*i*hl-sn*j*hw,.035,z+sn*i*hl+c*j*hw];quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1),[0x9b958c,0x8f8a82,0xa39b8f][Math.floor(r4*3)])}
+   else{lifeBox(x,z,l,.05,1.05,0,0x7a5c41,a);for(let t=s0;t<=s1+.01;t+=1.8)lifeBox(bx+rx*t,bz+rz*t,.1,.1,1.15,0,0x5e4733,a)}}
+  if(shrub)hedge(shrub[0],shrub[1],shrub[2],a);
+  for(const [x,z] of bins){const col=[0x26292b,0x3d5a3a,0x2f4f7a,0x5f6467][Math.floor((r3+x*.37)*4)%4&3];
+   lifeBox(x,z,.58,.72,.92,0,col,toHouse);lifeBox(x,z,.62,.78,.06,.92,col,toHouse)}
  });
 }
-// Driveway cars use the merged low-detail body, baked into the world cell like other scenery.
+// Driveway cars use the merged low-detail body, baked into the world cell like other scenery, on a paved drive.
 for(const car of drivewayCars)defer(car.cx,car.cz,()=>{
  const m=distantBody(car.type,car.col),g=m.geometry,P=g.attributes.position,C=g.attributes.color,ca=Math.cos(car.ca),sa=Math.sin(car.ca),y0=elevation(car.cx,car.cz);
  const buf=batch.plain||(batch.plain={p:[],c:[],u:[]});
  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);buf.p.push(car.cx+x*ca-z*sa,y+y0,car.cz+x*sa+z*ca);buf.c.push(C.getX(i),C.getY(i),C.getZ(i));buf.u.push(0,0)}
- // Soft dark footprint under the car.
- const hl=fleet[car.type].length*.56,hw=fleet[car.type].span*.55,pt=(i,j)=>[car.cx+ca*i*hl-sa*j*hw,.045,car.cz+sa*i*hl+ca*j*hw];quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1),0x55524c);
+ const hl=fleet[car.type].length*.56,hw=fleet[car.type].span*.55,pt=(i,j,y)=>[car.cx+ca*i*hl-sa*j*hw,y,car.cz+sa*i*hl+ca*j*hw];
+ quad(pt(-1.15,-1.5,.03),pt(1.15,-1.5,.03),pt(1.15,1.5,.03),pt(-1.15,1.5,.03),0x9b958c);quad(pt(-1,-1,.045),pt(1,-1,.045),pt(1,1,.045),pt(-1,1,.045),0x6d6961);
 });
-// Telegraph poles along older residential streets, with line wires and drops to the houses.
+// Telegraph poles: residential streets only, at the kerb edge of the real road, clear of junctions, islands, paths and drives.
 {const poles=[],near=(x,z,r)=>poles.some(p=>Math.abs(p[0]-x)<r&&Math.abs(p[1]-z)<r&&Math.hypot(p[0]-x,p[1]-z)<r);
  for(const [x,z] of D.villagePoles)poles.push([x,z,true]);
+ const junctionPts=[];for(const r of D.roads)if(r.p.length)junctionPts.push(r.p[0],r.p[r.p.length-1]);
+ const nearJunction=(x,z)=>junctionPts.some(p=>Math.abs(p[0]-x)<22&&Math.abs(p[1]-z)<22&&Math.hypot(p[0]-x,p[1]-z)<22);
+ const lineClear=(p,q,skipEnd=0)=>{const L=dist(p,q);for(let t=1;t<L-skipEnd;t+=1){const x=p[0]+(q[0]-p[0])*t/L,z=p[1]+(q[1]-p[1])*t/L;if(inBuilding(x,z))return false}return true};
  const housesNear=new Grid(40);for(const o of D.build)if(o.m==='house'&&o.f&&o.f[0])housesNear.add(o,[o.f[0]],0);
  for(const r of D.roads){
-  if(!['residential','unclassified','tertiary'].includes(r.h)||buriedCableRoads.has(r.n)||lifeHash(r.id,9)<.3)continue;
-  const pts=r.p,side=lifeHash(r.id,7)<.5?1:-1,off=(r.w||6)/2+1.7;let carry=14,prev=null;
-  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=dist(a,b);if(L<.01)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-   for(let t=carry;t<L;t+=38){const x=a[0]+dx*t-dz*off*side,z=a[1]+dz*t+dx*off*side;carry=0;
-    if(near(x,z,24)||!lifeFree(x,z,0,1.2,1.2)){prev=null;continue}
-    poles.push([x,z]);addSolid([boxPoly(x,z,0,.22,.22)]);
+  if(!['residential','unclassified'].includes(r.h)||r.r==='roundabout'||buriedCableRoads.has(r.n)||lifeHash(r.id,9)<.3)continue;
+  const pts=r.p,side=lifeHash(r.id,7)<.5?1:-1;let carry=14,prev=null;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=dist(a,b);if(L<.01)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,nx=-dz*side,nz=dx*side;
+   for(let t=carry;t<L;t+=38){carry=0;const cx=a[0]+dx*t,cz=a[1]+dz*t;
+    // Step out from the centreline to the real edge of the road, then a little onto the pavement.
+    let e=null;for(let k=1.5;k<14;k+=.25){const s=surfAt(cx+nx*k,cz+nz*k);if(!s.has('road')){e=k;break}}
+    if(e===null){prev=null;continue}
+    const x=cx+nx*(e+.45),z=cz+nz*(e+.45);
+    if(nearJunction(x,z)||near(x,z,24)||!clearAt(x,z,['road','path','drive'])||!lifeFree(x,z,0,1.2,1.2)){prev=null;continue}
+    poles.push([x,z]);lifeDebug.poles.push({road:r.id,p:[x,z]});addSolid([boxPoly(x,z,0,.22,.22)]);
     defer(x,z,()=>{beam(x,z,.22,.22,7.8,0,0x6a5546);beam(x,z,.6,.16,.12,7.35,0x443e39,Math.atan2(dz,dx));beam(x,z,.18,.15,.3,7.0,0x302f2c)});
-    const here=[x,z],wire=(p,q,hp,hq,sag)=>defer((p[0]+q[0])/2,(p[1]+q[1])/2,()=>{const pt=u=>{const wx=p[0]+u*(q[0]-p[0]),wz=p[1]+u*(q[1]-p[1]);return [wx,hp+(hq-hp)*u+(1-u)*elevation(...p)+u*elevation(...q)-elevation(wx,wz)-sag*4*u*(1-u),wz]};
-     for(let k=0;k<8;k++){const m=pt(k/8),n=pt((k+1)/8);quad(m,n,[n[0],n[1]+.035,n[2]],[m[0],m[1]+.035,m[2]],0x26292a)}});
-    if(prev&&dist(prev,here)<60)wire(prev,here,7.42,7.42,.55);
+    const here=[x,z],wire=(p,q,hp,hq,sag)=>(lifeDebug.wires.push({a:p,b:q,ha:hp,hb:hq}),defer((p[0]+q[0])/2,(p[1]+q[1])/2,()=>{const pt=u=>{const wx=p[0]+u*(q[0]-p[0]),wz=p[1]+u*(q[1]-p[1]);return [wx,hp+(hq-hp)*u+(1-u)*elevation(...p)+u*elevation(...q)-elevation(wx,wz)-sag*4*u*(1-u),wz]};
+     for(let k=0;k<8;k++){const m=pt(k/8),n=pt((k+1)/8);quad(m,n,[n[0],n[1]+.035,n[2]],[m[0],m[1]+.035,m[2]],0x26292a)}}));
+    if(prev&&dist(prev,here)<60&&lineClear(prev,here))wire(prev,here,7.42,7.42,.55);
     prev=here;
-    // Drop wires to a few nearby houses.
+    // Drop wires to a few nearby houses, only where nothing is in the way.
     const drops=housesNear.get(x,z,26).filter(o=>dist(o.f[0],here)<26).slice(0,3);
-    for(const o of drops){const d=o.f[0],tx=d[0]+(o.c[0]-d[0])*.05,tz=d[1]+(o.c[1]-d[1])*.05;wire(here,[tx,tz],7.1,4.9,.25)}
+    for(const o of drops){const d=o.f[0],tx=d[0]+(o.c[0]-d[0])*.05,tz=d[1]+(o.c[1]-d[1])*.05;if(lineClear(here,[tx,tz],1.2))wire(here,[tx,tz],7.1,4.9,.25)}
    }
    carry=Math.max(0,carry-L)}
  }}
