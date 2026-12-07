@@ -1225,13 +1225,13 @@ const darkLens=new T.MeshBasicMaterial({color:0x363b39});
 const lensColours=[0xf93829,0xffb51f,0x38dc7e].map(color=>new T.MeshBasicMaterial({color}));
 const headBox=new T.BoxGeometry(.32,.93,.24),lensDisc=new T.CircleGeometry(.099,16);
 const beaconBall=new T.SphereGeometry(.16,12,8),beaconOff=new T.MeshLambertMaterial({color:0xcf922f});
-const poleTube=new T.CylinderGeometry(.056,.074,1,10);
+const poleTube=new T.CylinderGeometry(.056,.074,1,10),signalPoleTube=new T.CylinderGeometry(.062,.07,1,16),poleBlack=new T.MeshLambertMaterial({color:0x1d2123}),boardWhite=new T.MeshLambertMaterial({color:0xf2f2ee}),visorMat=new T.MeshLambertMaterial({color:0x202627,side:T.DoubleSide}),visor=new T.CylinderGeometry(.118,.118,.17,14,1,true,-Math.PI/2,Math.PI);
 function hardwareMesh(parent,geometry,material,x,y,z){let m=new T.Mesh(geometry,material);m.position.set(x,y,z);parent.add(m);return m}
 function signalPole(f,[type,u,d,dir]){
  const [x,z]=crossingPoint(f,u,d),g=new T.Group();g.position.set(x,fixtureGround(f,u,d),z);hardware.add(g);
  g.rotation.y=Math.atan2(-dir*f.c,-dir*f.s);
  const height=type==='beacon'?2.25:type==='walk'?2.13:3.1;
- const pole=hardwareMesh(g,poleTube,postGrey,0,height/2,0);pole.scale.y=height;
+ const pole=type==='beacon'?hardwareMesh(g,poleTube,postGrey,0,height/2,0):hardwareMesh(g,signalPoleTube,poleBlack,0,height/2,0);pole.scale.y=height;
  let model={g,f,type,lamps:[]};signalModels.push(model);
  if(type==='beacon'){
   for(let y=.32;y<2.2;y+=.48){let band=hardwareMesh(g,poleTube,blackShell,0,y,0);band.scale.set(1.09,.24,1.09)}
@@ -1239,7 +1239,10 @@ function signalPole(f,[type,u,d,dir]){
  }
  if(type==='signal'||type==='combined'){
   hardwareMesh(g,headBox,blackShell,0,2.74,0);
-  for(let y of [3.02,2.75,2.48])model.lamps.push(hardwareMesh(g,lensDisc,darkLens,0,y,.126))
+  // White-bordered backboard, hoods over each aspect and a detector on top, as on the real signals.
+  const board=hardwareMesh(g,new T.BoxGeometry(.6,1.2,.02),boardWhite,0,2.74,-.13);const inner=hardwareMesh(g,new T.BoxGeometry(.52,1.12,.022),blackShell,0,2.74,-.125);
+  for(let y of [3.02,2.75,2.48]){model.lamps.push(hardwareMesh(g,lensDisc,darkLens,0,y,.126));const hood=hardwareMesh(g,visor,visorMat,0,y+.012,.205);hood.rotation.x=-Math.PI/2}
+  hardwareMesh(g,new T.BoxGeometry(.13,.1,.15),blackShell,0,3.27,.02);hardwareMesh(g,new T.BoxGeometry(.05,.07,.05),blackShell,0,3.2,0)
  }
  if(type==='combined'||type==='walk'){
   let ped=new T.Group();g.add(ped);
