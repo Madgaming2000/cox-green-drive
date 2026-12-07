@@ -107,9 +107,11 @@ function clipSide(v,side,sign){let out=[];for(let i=0;i<v.length;i++){let a=v[i]
 function building(o){
  const rr=o.p,ring=rr[0],id=parseInt(o.i.replace(/\D/g,''))||1,isShop=o.m==='shop',shed=o.m==='shed',hall=o.m==='hall',flat=isShop||o.roof==='flat'||(hall&&!o.survey),h=o.h;
  let nearEstate=['Farmers Close','Farmers Way','Furrow Way'].includes(o.road);
- let brick=isShop?0x8b674b:nearEstate?[0xc29570,0xc6a17e,0xb99b80][id%3]:shed?0xa8937e:[0xc19174,0xb98869,0xc7ae94,0xdfc8a9,0xb88166][id%5],roof=o.m==='thatch'?0x5c5546:nearEstate?0x77746b:[0x745d54,0x82766a,0x795e4e,0x6b6c68][id%4];
+ let brick=isShop?0x8b674b:nearEstate?[0xc29570,0xc6a17e,0xb99b80][id%3]:shed?0xa8937e:[0xc19174,0xb98869,0xc7ae94,0xdfc8a9,0xb88166][id%5],roof=o.m==='thatch'?0x5c5546:nearEstate?0x77746b:[0x5e4d45,0x67625d,0x704c40,0x585a5c,0x6a5548][id%5];
  if(o.units){roof=[0x686564,0x625f5c,0x726b66][id%3];brick=[0xbc9277,0xc49d80,0xb58a71,0xc6a58d][id%4]}
  if(o.m==='thatch')brick=0xe7e2cf;
+ const house=!isShop&&!shed&&!hall&&!flat&&o.m!=='thatch'&&!o.hangar,frame=house&&id%4===1?0x5a4131:0xe9e5dc,glassCol=0x5f747a;
+ const cladding=house&&h>4.4?(id%9<3?'tiles':id%9===4?'boards':null):null,porch=house&&!o.units&&id%3===0;
  let nx=-Math.sin(o.a),nz=Math.cos(o.a),side=p=>(p[0]-o.c[0])*nx+(p[1]-o.c[1])*nz,peak=flat?0:(o.rise??Math.min(o.w*.28,shed?1.1:3.25)),top=p=>h+peak*Math.max(0,1-Math.abs(side(p))/(o.w*.5||1));
  ringTri(rr,(a,b,c)=>{if(flat){tri(...[a,b,c].map(p=>[p[0],h,p[1]]),0x8e8e83,'roof');return}for(let s of [-1,1]){let poly=clipSide([a,b,c],side,s);for(let j=1;j+1<poly.length;j++)tri(...[poly[0],poly[j],poly[j+1]].map(p=>[p[0],top(p),p[1]]),roof,'roof',[poly[0],poly[j],poly[j+1]].map(p=>[(p[0]*Math.cos(o.a)+p[1]*Math.sin(o.a))/3,side(p)*Math.hypot(1,2*peak/o.w)/3]))}});
  for(const polygon of rr){
@@ -128,6 +130,11 @@ function building(o){
  if(!shed&&len>2.7){detail(-.04,h-.085,len+.08,.072,0x514d46,.12);
  if(len>4.1&&i%2===0){detail(.14,.10,.09,h-.21,0x696765,.092);detail(.17,.12,.026,h-.26,0x96958a,.099)}}
 
+ const front=o.units?i===o.houseFront:!!(o.f&&nearestSegment(o.f[0],a,b).d<.13);
+ if(cladding&&front&&len>3){const y0=2.45,y1=h-.17;
+  if(cladding==='tiles'){detail(0,y0,len,y1-y0,0x8f4f3c,.02);for(let y=y0+.15;y<y1-.02;y+=.15)detail(0,y,len,.025,0x6e3a2c,.024)}
+  else{detail(0,y0,len,y1-y0,0xe6e4dc,.02);for(let y=y0+.2;y<y1-.02;y+=.2)detail(0,y,len,.03,0xbfbcb3,.024)}
+  detail(0,y0-.05,len,.07,0xd8d3c8,.03)}
  // Group the front doors and window bays beneath each shared residential roof.
  if(o.units&&i===o.houseFront){
   const bay=len/o.units;
@@ -138,25 +145,30 @@ function building(o){
    detail(door-.3,1.04,.6,.78,0x8a9a9e,.12);detail(door+.29,.92,.06,.11,0xb9a477,.13);
    const canopy=loc(door,2.22,.31);beam(canopy[0],canopy[2],1.5,.8,.13,2.19,0x746a60,Math.atan2(dz,dx));
    for(const [cx,y,w,wh] of [[window,.76,width,1.35],[window,3.18,width*.87,1.06],[door,3.26,Math.min(1.06,bay*.22),.98]]){
-    detail(cx-w/2,y,w,wh,0xe5e1d6,.064);detail(cx-w/2+.08,y+.08,w-.16,wh-.16,0x70878d,.085);
-    detail(cx+w*.11,y+.08,.062,wh-.16,0xe8e5db,.099);detail(cx-w/2+.08,y+wh*.7,w-.16,.05,0xe8e5db,.10);
-    detail(cx-w/2-.05,y-.06,w+.1,.07,0xd6d0c6,.12)
+    detail(cx-w/2,y,w,wh,frame,.064);detail(cx-w/2+.08,y+.08,w-.16,wh-.16,glassCol,.085);
+    detail(cx+w*.11,y+.08,.062,wh-.16,frame,.099);detail(cx-w/2+.08,y+wh*.7,w-.16,.05,frame,.10);
+    const sill=loc(cx,y-.07,.1);beam(sill[0],sill[2],w+.16,.16,.06,y-.08,0xd3cec4,Math.atan2(dz,dx))
    }
   }
   continue
  }
  // The asphalt-side face receives an entrance; parallel house walls stay on their mapped boundaries.
- if(o.f&&len>1.55&&!isShop){let at=nearestSegment(o.f[0],a,b);if(at.d<.13){let x=clamp(at.t*len,.66,len-.66);detail(x-.54,.05,1.08,2.12,0xded6bf,.159);detail(x-.44,.06,.88,2.0,[0x526460,0x9c6f50,0xddd8c8][id%3],.175);detail(x-.29,1.05,.56,.68,0x879da2,.192);detail(x+.30,1,.07,.09,0xcfb77f,.21)}}
+ if(o.f&&len>1.55&&!isShop){let at=nearestSegment(o.f[0],a,b);if(at.d<.13&&porch&&len>3.4){let x=clamp(at.t*len,1.1,len-1.1),ang=Math.atan2(dz,dx),c=loc(x,0,.62);
+  beam(c[0],c[2],1.9,1.2,2.45,-.3,brick,ang);const r=loc(x,0,.66);beam(r[0],r[2],2.15,1.42,.14,2.15,roof,ang);
+  detail(x-.5,.05,1.0,2.08,frame,1.235);detail(x-.42,.08,.84,1.95,[0x526460,0x9c6f50,0x7d2f2f,0x2f3d52][id%4],1.25);detail(x-.3,1.05,.6,.7,glassCol,1.26);detail(x+.29,1,.07,.09,0xcfb77f,1.27);
+  for(const sg of [-1,1]){const g=loc(x+sg*.95,0,.62);}
+ }else if(at.d<.13){let x=clamp(at.t*len,.66,len-.66);detail(x-.54,.05,1.08,2.12,0xded6bf,.159);detail(x-.44,.06,.88,2.0,[0x526460,0x9c6f50,0xddd8c8][id%3],.175);detail(x-.29,1.05,.56,.68,0x879da2,.192);detail(x+.30,1,.07,.09,0xcfb77f,.21)}}
  if(len<2.2)continue;let n=Math.max(1,Math.floor(len/(hall?4.9:3.65)));let floors=shed?0:isShop?3:Math.max(1,Math.round(h/2.75));
  for(let f=0;f<floors;f++)for(let j=0;j<n;j++){
  let cx=(j+.5)*len/n,w=Math.min(hall?2.8:1.85,len/n*.64),y=.92+f*2.63;if(y+1.17>h)continue;
  if((isShop||units?.length)&&f===0)continue;
  let hasDoor=o.f&&dist(o.f[0],[a[0]+dx*cx,a[1]+dz*cx])<2&&f===0;
  if(hasDoor){detail(cx-.52,.1,1.04,2.1,0xe0d8c9);detail(cx-.43,.12,.86,1.94,[0x455e57,0x92614c,0xe1dccb][id%3],.047);detail(cx-.27,1.12,.53,.69,0x7696a3,.06);continue}
- detail(cx-w/2,y,w,1.18,0xe7e1cf);detail(cx-w/2+.08,y+.09,w-.16,1.0,shopWall&&f===0?0x9ebfbc:0x7b9195,.052);let paneId=(id+i*11+f*7+j)%7;
+ detail(cx-w/2,y,w,1.18,house?frame:0xe7e1cf);detail(cx-w/2+.08,y+.09,w-.16,1.0,shopWall&&f===0?0x9ebfbc:house?glassCol:0x7b9195,.052);
+ if(house){const sill=loc(cx,y-.08,.09);beam(sill[0],sill[2],w+.18,.15,.06,y-.09,0xd3cec4,Math.atan2(dz,dx))}let paneId=(id+i*11+f*7+j)%7;
  if(paneId<4){let width=(w-.16)*(.11+.04*(paneId%3));for(let edge of [cx-w/2+.083,cx+w/2-.086-width]){detail(edge,y+.09,width,.99,[0xbdb4a5,0xaca69d,0xc6bda9,0x9d9995][paneId],.056);detail(edge+.035,y+.09,.016,.99,0xd5cbbc,.057)}}
  if(paneId===4)for(let line=0;line<6;line++)detail(cx-w/2+.08,y+.79+line*.054,w-.16,.033,0xbcb4a8,.060);
- detail(cx-.055,y+.09,.067,1,0xe6e3d8,.07);if(f%2===0&&paneId%3===1)detail(cx-w/2+.08,y+.82,w-.16,.042,0xe1ddce,.07);detail(cx-w/2,y-.065,w+.1,.08,0xd9d4c8,.08)
+ detail(cx-.055,y+.09,.067,1,house?frame:0xe6e3d8,.07);if(f%2===0&&paneId%3===1)detail(cx-w/2+.08,y+.82,w-.16,.042,0xe1ddce,.07);detail(cx-w/2,y-.065,w+.1,.08,0xd9d4c8,.08)
  }
  if(o.hangar&&len>7){
   const wide=Math.min(len*.78,28),start=(len-wide)/2;
@@ -167,7 +179,7 @@ function building(o){
  if(shed&&!o.hangar&&len>2.8&&i%2===0){detail(.35,.12,Math.min(2.4,len-.7),1.92,0x82786c)}
  if(nearEstate&&o.units===undefined&&!shed&&!flat&&o.f&&len>5.7&&dist(o.f[0],[(a[0]+b[0])/2,(a[1]+b[1])/2])<len/2){let pos=id%2?.42:len-2.85;detail(pos,.05,2.42,2.08,0xe0d8c2,.1);detail(pos+.08,.08,2.26,1.93,[0x7a6a55,0xa79b84,0x46584a][id%3],.12)}
  }}
- if(!flat&&!shed&&id%5===0){let p=ring[0];let x=o.c[0]*.8+p[0]*.2,z=o.c[1]*.8+p[1]*.2;beam(x,z,.7,.5,1.1,top([x,z])-.3,0x986d52,o.a)}
+ if(!flat&&!shed&&(id%5===0||(house&&id%5===3))){let p=ring[0];let x=o.c[0]*.8+p[0]*.2,z=o.c[1]*.8+p[1]*.2,y=top([x,z])-.3;beam(x,z,.75,.55,1.15,y,brick,o.a);beam(x,z,.85,.65,.1,y+1.15,0xb9b2a5,o.a);beam(x+Math.cos(o.a)*.15,z+Math.sin(o.a)*.15,.17,.17,.32,y+1.25,0x9a5a3e,o.a)}
 }
 function branchCard(x,z,y,w,h,a,col=0xffffff,tilt=0){let dx=Math.cos(a)*w*.5,dz=Math.sin(a)*w*.5,ox=-Math.sin(a)*tilt,oz=Math.cos(a)*tilt;
  quad([x-dx,y,z-dz],[x+dx,y,z+dz],[x+dx+ox,y+h,z+dz+oz],[x-dx+ox,y+h,z-dz+oz],col,'leaf',[[0,0],[1,0],[1,1],[0,1]])}
